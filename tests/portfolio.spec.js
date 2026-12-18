@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test'
+import { preview } from 'vite'
+
+let server
+test.beforeAll(async () => {
+  server = await preview({ preview: { host: '127.0.0.1', port: 4182, strictPort: true } })
+})
+test.afterAll(async () => { await server?.close() })
+
+test('terminal commands, history, clear and section continuity', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('heading').waitFor()
+  await page.keyboard.press('n')
+  const input = page.getByRole('textbox')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+  const log = page.getByRole('log')
+  await expect(log).toContainText('University of Georgia')
+  for (const cmd of ['help', 'skills', 'experience', 'contact', 'resume', 'projects']) {
+    await page.getByRole('button', { name: cmd, exact:true }).last().click()
+    await expect(log.locator('.entry').last()).toContainText('$ ' + cmd)
+  }
+  await log.getByRole('button', { name: /^Rivet/ }).click()
+  await expect(log).toContainText('open rivet')
+  await input.fill('OPEN  orbit')
+  await input.press('Enter')
+  await expect(log.locator('.entry').last()).toContainText('Ground station')
+  await page.getByRole('button', {name:'Switch to IDE'}).click()
+  await expect(page.locator('ol')).toContainText('ORBIT')
+  await expect(page.getByRole('heading')).toContainText('ORBIT')
+  await page.getByText('Switch to Terminal').click()
+  await input.fill('bad command')
+  await input.press('Enter')
+  await expect(log).toContainText('Unknown command')
+  await input.fill('draft')
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('bad command')
+  await input.press('ArrowDown')
+  await expect(input).toHaveValue('draft')
+  await input.fill('clear')
+  await input.press('Enter')
+  await expect(log).toBeEmpty()
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('clear')
+})
+
+test('mobile preview, code, reduced motion and welcome buttons', async ({ page }) => {
+  await page.setViewportSize({width:320,height:640})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await page.getByRole('heading').waitFor()
+  await expect(page.locator('.boot')).toHaveCount(0)
+  const fits = async () => expect(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= innerWidth && document.querySelector('main:not([hidden])').scrollWidth <= innerWidth)).toBe(true)
+  await fits()
+  await page.getByRole('button', {name:'Switch to IDE'}).click()
+  await page.getByText('Rivet', {exact:true}).click()
+  await expect(page.getByRole('heading')).toHaveText('Rivet')
+  await fits()
+  await page.getByRole('button',{name:'Code'}).click()
+  await expect(page.locator('ol')).toBeVisible()
+  await expect(page.locator('ol')).toContainText('paratransit')
+  await page.getByRole('button',{name:'Preview'}).click()
+  await page.getByLabel('Return to welcome screen').click()
+  await page.getByText('Stay in Terminal').click()
+  await expect(page.getByRole('textbox')).toBeVisible()
+  await fits()
+})
+
+test('skip and keyboard shortcut', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('Skip').click()
+  await expect(page.locator('.boot')).toHaveCount(0)
+  await page.keyboard.press('y')
+  await expect(page.getByRole('navigation')).toBeVisible()
+})
