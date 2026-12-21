@@ -2,29 +2,38 @@ import { experience, projects, resumes } from './data'
 
 const rootPath = '~/rizwan/portfolio'
 
-export const normalizeCommand = value => value.trim().toLowerCase().replace(/\s+/g, ' ')
+export const normalizeCommand = value => value.trim().replace(/\s+/g, ' ')
+
+export function directoryCommandTarget(command) {
+  if (command === 'cd' || command.startsWith('cd ') || command.startsWith('cd/')) {
+    return command.slice(2).trimStart()
+  }
+  return null
+}
 
 export const directories = {
   experiences: {
     title: 'Experience',
-    aliases: ['experience'],
+    selectionLabel: 'an experience',
+    aliases: ['experience', 'exp'],
     files: Object.fromEntries(experience.map((entry, index) =>
-      [entry.id ?? 'role-' + (index + 1), { title: entry.role, entry }]
+      [entry.id ?? 'role_' + (index + 1), { title: entry.role, entry }]
     )),
   },
   projects: {
     title: 'Projects',
+    selectionLabel: 'a project',
     files: Object.fromEntries(Object.entries(projects).map(([id, project]) => [id, {
-      title: project.directoryTitle ?? project.title,
-      aliases: [project.title, ...(project.aliases ?? [])],
+      title: project.title,
+      aliases: project.aliases,
       projectId: id,
     }])),
   },
-  resume: { title: 'Resume', files: resumes },
+  resume: { title: 'Resume', selectionLabel: 'a resume', files: resumes },
 }
 
 export const programs = ['whoami', 'skills', 'contact']
-export const terminalCommands = ['help', 'welcome', ...programs, 'cd', 'ls', 'clear']
+export const terminalCommands = ['help', 'home', 'welcome', ...programs, 'cd', 'ls', 'clear']
 
 function children(path) {
   if (path.length === 0) return directories
@@ -33,7 +42,7 @@ function children(path) {
 }
 
 function matchesName(input, name, node) {
-  return [name, node.title, ...(node.aliases ?? [])].some(alias => normalizeCommand(alias) === input)
+  return name === input || (node.aliases ?? []).includes(input)
 }
 
 export function findNamedFile(input) {
@@ -63,14 +72,14 @@ export function resolvePath(target, base) {
 }
 
 export function listDirectory(path) {
-  return Object.entries(children(path)).map(([id, node]) =>
-    path.length ? { name: node.title, directory: false } : { name: id, directory: true }
-  )
+  return Object.keys(children(path)).map(name => ({ name, directory: path.length === 0 }))
 }
 
 export function completionCandidates(query, base) {
-  const changingDirectory = query.startsWith('cd ')
-  const target = changingDirectory ? query.slice(3) : query
+  const cdTarget = directoryCommandTarget(query)
+  const changingDirectory = cdTarget !== null
+  const commandPrefix = changingDirectory ? (query.startsWith('cd/') ? 'cd' : 'cd ') : ''
+  const target = cdTarget ?? query
   const separator = target.lastIndexOf('/')
   const prefix = target.slice(0, separator + 1)
   const parent = resolvePath(prefix, base)
@@ -85,7 +94,7 @@ export function completionCandidates(query, base) {
   if (changingDirectory && parent.length) {
     return !prefix ? ['cd ..', 'cd /'] : []
   }
-  return Object.keys(children(parent)).map(name => (changingDirectory ? 'cd ' : '') + prefix + name)
+  return Object.keys(children(parent)).map(name => commandPrefix + prefix + name)
 }
 
 export function displayPath(path) {

@@ -24,7 +24,6 @@ export const projects = {
   },
   orbit: {
     title: 'ORBIT / SSRL',
-    directoryTitle: 'ORBIT',
     aliases: ['ssrl'],
     summary: 'Ground station software work.',
     details: '',
@@ -32,15 +31,16 @@ export const projects = {
     alt: '',
     url: '',
   },
-  nutrislice: {
+  nutrislice_meal_prepper: {
     title: 'Nutrislice Meal Prepper',
+    aliases: ['nutrislice'],
     summary: '',
     details: '',
     image: '',
     alt: '',
     url: '',
   },
-  dormos: {
+  dormOS: {
     title: 'dormOS',
     summary: '',
     details: '',

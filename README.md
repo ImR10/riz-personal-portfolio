@@ -15,11 +15,9 @@ Open the local URL Vite prints. In PowerShell, use `npm.cmd` if script execution
 
 Press **Enter** or select **Enter Terminal** on the welcome screen. Escape skips its intro animation. Selecting the title bar path returns to the welcome screen. Sound starts muted.
 
-Enter `help` to print the available commands and top-level directories, or `ls` to list the current directory. Folder names end in `/`. Use `cd projects`, `cd experiences` and `cd resume` to change the path shown in the prompt. Inside Projects, enter a name such as `rivet`, `orbit`, `nutrislice` or `dormOS`. Inside Resume, enter `swe`. Use `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` or click `~/rizwan/portfolio` in the prompt to return home.
+Enter `help` to see the commands and top-level directories. Enter `projects`, `experiences` or `resume` to enter that folder and list its contents. Use `cd/projects` or `cd projects` to enter Projects without listing its contents. Command and file names are case-sensitive. Project files include `rivet`, `orbit`, `nutrislice_meal_prepper` and `dormOS`. In Resume, enter `swe`. Use `ls` to list the current directory and `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to the root prompt, or `home` to end the Terminal session and return to the opening screen. Entering again starts a fresh transcript and history.
 
-Enter a folder name by itself to list its contents without changing directories. You can then enter a file name such as `rivet` or `swe` directly.
-
-Commands like `whoami`, `skills` and `contact` open their own screens. Enter `welcome` to replay the Terminal intro and use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
+Commands like `whoami`, `skills` and `contact` open their own screens. Enter `welcome` to print the welcome banner in the current transcript. Use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
 
 Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents without entering it.
 
@@ -32,7 +30,7 @@ Edit [src/data.js](src/data.js) to update the portfolio. Empty fields display pl
 - **resumes** lists the files in the Resume directory. The `swe` entry uses the main resume link. Add a new key with a `title` and `url` to add another version.
 - **skills** takes an array of strings.
 - **experience** takes an array of objects with `role`, `organization`, `dates` and `description` strings.
-- **projects** uses lowercase keys and optional `aliases` for Terminal commands. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
+- **projects** uses case-sensitive keys and optional `aliases` for Terminal commands. Use lowercase snake_case for multiword names, or the project's established spelling, such as `dormOS`. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
 
 Everything in the data file and public folder is public after deployment. Use only information you want to share. The custom lettering lives in `src/Welcome.jsx`, the welcome logo in `public/rizwan-logo-pixel.png` and the color variables in `src/styles.css`.
 
