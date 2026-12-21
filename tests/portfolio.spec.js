@@ -253,6 +253,35 @@ test('the terminal navigates directories and files with cd and Enter', async ({ 
   await expect(output).toContainText('~/rizwan/portfolio/experiences (main) $ welcome')
 })
 
+test('the command prompt follows output and scrolls into view as the transcript grows', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:900})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
+
+  const viewport = page.locator('.terminal-surface')
+  const input = page.getByRole('textbox', {name:'Terminal command'})
+  const initial = await input.boundingBox()
+  const initialViewport = await viewport.boundingBox()
+  expect(initialViewport.y + initialViewport.height - (initial.y + initial.height)).toBeGreaterThan(80)
+
+  async function list() {
+    await input.fill('ls')
+    await input.press('Enter')
+  }
+  await list()
+  const output = page.getByRole('list', {name:'Directory contents'}).last()
+  await expect(output).toBeVisible()
+  const afterListing = await input.boundingBox()
+  const listing = await output.boundingBox()
+  expect(afterListing.y).toBeGreaterThan(initial.y)
+  expect(afterListing.y).toBeGreaterThan(listing.y + listing.height)
+
+  for (let i = 0; i < 10; i++) await list()
+  expect(await viewport.evaluate(node => node.scrollTop)).toBeGreaterThan(0)
+  await expect(input).toBeInViewport({ratio:1})
+})
+
 test('the scan line reveals command results and covers them on return', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', {name:'Enter Terminal'}).click()

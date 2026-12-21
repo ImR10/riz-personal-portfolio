@@ -104,11 +104,13 @@ strong,h2 { font-weight:600; color:var(--white) }
 .terminal-frame { position:relative; flex:1; min-height:0; overflow:hidden }
 .terminal-surface {
   height:100%;
-  display:flex;
-  flex-direction:column;
-  padding:var(--terminal-top) var(--terminal-gutter) 8px;
+  overflow:auto;
+  scrollbar-width:none;
+  padding:calc(var(--terminal-top) + 4px) calc(var(--terminal-gutter) + 4px) 12px;
+  overflow-wrap:anywhere;
   clip-path:inset(0 0 calc(100% - var(--scan-position)) 0);
 }
+.terminal-surface::-webkit-scrollbar { display:none }
 @property --scan-position {
   syntax:'<percentage>';
   inherits:true;
@@ -140,8 +142,6 @@ strong,h2 { font-weight:600; color:var(--white) }
   animation:hide-scan-line var(--reveal-duration) step-end forwards;
 }
 @keyframes hide-scan-line { to { visibility:hidden } }
-.terminal-home,.terminal-page { flex:1; overflow:auto; scrollbar-width:none; padding:4px 4px 8px; overflow-wrap:anywhere }
-.terminal-home::-webkit-scrollbar,.terminal-page::-webkit-scrollbar { display:none }
 .terminal-home { container-type:inline-size }
 .terminal-home > .prompt,.terminal-page > .prompt { margin-bottom:var(--terminal-gap) }
 .terminal-brand { container-type:inline-size; width:calc(100% - min(23%,270px) - clamp(18px,4cqw,72px)) }
@@ -214,13 +214,12 @@ a { display:flex; width:fit-content }
 .choices { display:flex; gap:8px; flex-wrap:wrap }
 .content .choices { margin-top:18px }
 .choices button { border:1px solid #47484b; border-radius:4px; padding:7px 12px; font-size:14px }
-.terminal-command { padding:0 calc(var(--terminal-gutter) + 4px) 8px }
+.terminal-command { margin-top:var(--terminal-gap) }
 .terminal-navigation-hint { color:var(--muted); font-size:12px; margin-top:6px }
 .command-matches { display:flex; flex-wrap:wrap; gap:4px 16px; margin-bottom:6px; color:var(--muted); font-size:13px }
-form { align-items:center; row-gap:3px; border-top:1px dashed #494a50; padding-top:8px }
+form { align-items:center; row-gap:3px }
 input { min-width:0; outline:none!important; caret-color:var(--accent); caret-shape:block }
 input::placeholder { color:#95989f }
-form:focus-within { border-color:var(--accent) }
 @media(min-width:901px) and (max-height:840px) {
   #root:not(:has(.large)) { padding:16px 32px }
   .welcome { padding-block:clamp(24px,4vh,36px) }

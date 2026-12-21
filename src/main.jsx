@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Terminal, Maximize, Minimize, GitBranch, Volume2, VolumeX } from 'lucide-react'
 import Welcome from './Welcome'
@@ -65,15 +65,8 @@ function TranscriptEntry({ entry }) {
   </div>
 }
 
-function TerminalHome({ intro, history, transcriptStart, replayAt }) {
-  const output = useRef(null)
-
-  useEffect(() => {
-    const terminal = output.current
-    terminal.scrollTop = history.length > Math.max(transcriptStart, replayAt) ? terminal.scrollHeight : 0
-  }, [history, transcriptStart, replayAt])
-
-  return <div ref={output} className={'terminal-home' + (intro ? ' terminal-intro' : '')}>
+function TerminalHome({ intro, history, transcriptStart }) {
+  return <div className={'terminal-home' + (intro ? ' terminal-intro' : '')}>
     <CommandEcho command="welcome" className="welcome-command"/>
     <div className="terminal-brand">
       <h2 className="terminal-banner" aria-label="Welcome to Rizwan’s portfolio">
@@ -118,13 +111,14 @@ function Shell() {
   const completionQuery = value.trimStart().toLowerCase().replace(/\s+/g, ' ')
   const directory = directories[path[0]]
   const file = path.length === 2 ? directory.files[path[1]] : null
+  const viewport = useRef(null)
   const input = useRef(null)
   const screenFocus = useRef(null)
   const draft = useRef('')
 
   useEffect(() => {
-    if (matchMedia('(pointer:fine)').matches) input.current?.focus()
-    else if (page && document.activeElement !== input.current) screenFocus.current?.focus()
+    if (matchMedia('(pointer:fine)').matches) input.current?.focus({preventScroll:true})
+    else if (page && document.activeElement !== input.current) screenFocus.current?.focus({preventScroll:true})
   }, [page])
 
   useEffect(() => {
@@ -146,12 +140,21 @@ function Shell() {
     return () => preference.removeEventListener('change', finishIfReduced)
   }, [pending])
 
-  useEffect(() => {
-    const result = screenFocus.current
-    if (page && result && history.length > page.commandIndex + 1) {
-      result.scrollTop = result.scrollHeight
-    }
-  }, [history, page])
+  useLayoutEffect(() => {
+    if (pending) return
+    const terminal = viewport.current
+    const firstEntry = page ? page.commandIndex + 1 : Math.max(transcriptStart, welcomeReplayAt)
+    terminal.scrollTop = history.length > firstEntry ? terminal.scrollHeight : 0
+  }, [history, page, pending, transcriptStart, welcomeReplayAt])
+
+  useLayoutEffect(() => {
+    if (completionOptions) scrollToPrompt()
+  }, [completionOptions])
+
+  function scrollToPrompt() {
+    const terminal = viewport.current
+    terminal.scrollTop = terminal.scrollHeight
+  }
 
   function openScreen(destination) {
     if (!page && !destination.program && destination.path.length < 2) {
@@ -262,6 +265,7 @@ function Shell() {
     setIndex(next)
     setValue(history[next]?.cmd ?? draft.current)
     setCompletionOptions(null)
+    scrollToPrompt()
   }
   function navigateBack(path) {
     if (pending) return
@@ -287,6 +291,7 @@ function Shell() {
       if (event.target.closest('a, button, input, textarea, select, [contenteditable]')) return
       if (window.getSelection()?.isCollapsed === false) return
       input.current?.focus({preventScroll: true})
+      scrollToPrompt()
     }}
     onKeyDown={event => {
     if (event.key === 'Escape' && (page || path.length)) {
@@ -304,7 +309,7 @@ function Shell() {
         setScreen(pending)
         setPending(null)
       }}>
-      <div className="terminal-surface">
+      <div className="terminal-surface" ref={viewport}>
         {page ?
           <section className="terminal-page" key={page.program ?? displayPath(path)} ref={screenFocus} tabIndex={-1}
             aria-label={sections[page.program] ?? file?.title ?? directory?.title}>
@@ -317,39 +322,40 @@ function Shell() {
           </section>
         :
           <TerminalHome key={welcomeReplayAt} intro={intro} history={history}
-            transcriptStart={transcriptStart} replayAt={welcomeReplayAt}/>
+            transcriptStart={transcriptStart}/>
         }
+        <div className="terminal-command">
+          {completionOptions &&
+            <div role="status" aria-label="Command matches" className="command-matches">
+              {completionOptions.length === 0 && 'No files yet.'}
+              {completionOptions.map(({name, directory}) =>
+                <span key={name} className={directory ? 'directory-name' : undefined}>
+                  {directory && !name.endsWith('/') ? name + '/' : name}
+                </span>)}
+            </div>}
+          <form onSubmit={submitCommand}>
+            <PromptContext path={workingDirectory} onHome={page || path.length ? () => {
+              navigateBack(homePath)
+              input.current?.focus({preventScroll:true})
+            } : undefined}/>
+            <label htmlFor="input" aria-hidden="true">$</label>
+            <input ref={input} id="input" value={value} onChange={event => {
+              setValue(event.target.value)
+              setCompletionOptions(null)
+              scrollToPrompt()
+            }} onBlur={() => setCompletionOptions(null)} onKeyDown={handleCommandKey}
+              autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="enter"
+              aria-label="Terminal command"
+              aria-description={`Current directory ${displayPath(workingDirectory)}.${page ? ' Press Enter on an empty line to go back.' : ''}`}
+              aria-describedby={!page && path.length ? 'terminal-navigation-hint' : undefined}
+              placeholder={page ? 'Press Enter to go back' : 'Type a command and press Enter'}/>
+          </form>
+          {!page && path.length > 0 && <p className="terminal-navigation-hint" id="terminal-navigation-hint">
+            Press Enter on an empty line to go back, or type a folder name to list its files.
+          </p>}
+        </div>
       </div>
       {(screen?.reveal || pending) && <div className="command-sweep" aria-hidden="true"/>}
-    </div>
-    <div className="terminal-command">
-      {completionOptions &&
-        <div role="status" aria-label="Command matches" className="command-matches">
-          {completionOptions.length === 0 && 'No files yet.'}
-          {completionOptions.map(({name, directory}) =>
-            <span key={name} className={directory ? 'directory-name' : undefined}>
-              {directory && !name.endsWith('/') ? name + '/' : name}
-            </span>)}
-        </div>}
-      <form onSubmit={submitCommand}>
-        <PromptContext path={workingDirectory} onHome={page || path.length ? () => {
-          navigateBack(homePath)
-          input.current?.focus({preventScroll:true})
-        } : undefined}/>
-        <label htmlFor="input" aria-hidden="true">$</label>
-        <input ref={input} id="input" value={value} onChange={event => {
-          setValue(event.target.value)
-          setCompletionOptions(null)
-        }} onBlur={() => setCompletionOptions(null)} onKeyDown={handleCommandKey}
-          autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="enter"
-          aria-label="Terminal command"
-          aria-description={`Current directory ${displayPath(workingDirectory)}.${page ? ' Press Enter on an empty line to go back.' : ''}`}
-          aria-describedby={!page && path.length ? 'terminal-navigation-hint' : undefined}
-          placeholder={page ? 'Press Enter to go back' : 'Type a command and press Enter'}/>
-      </form>
-      {!page && path.length > 0 && <p className="terminal-navigation-hint" id="terminal-navigation-hint">
-        Press Enter on an empty line to go back, or type a folder name to list its files.
-      </p>}
     </div>
   </main>
 }
