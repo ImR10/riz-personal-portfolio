@@ -4,7 +4,7 @@ import { Terminal, Maximize, Minimize, GitBranch, Volume2, VolumeX } from 'lucid
 import Welcome from './Welcome'
 import { Content, ExperienceEntry, ResumeFile, sections } from './Content'
 import { blockText } from './pixelLetters'
-import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, terminalCommands } from './terminalPaths'
+import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, suggestCommand, terminalCommands } from './terminalPaths'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './styles.css'
@@ -49,14 +49,11 @@ function HelpOutput({ detailed }) {
     </div>)}
   </dl>
 
-  return <div className="help-output">
-    <ul className="help-list" aria-label="Available commands">
-      {helpEntries.filter(({name}) => name !== 'help -l').map(({name, directory}) =>
-        <li key={name} className={directory ? 'directory-name' : undefined}>{name}</li>
-      )}
-    </ul>
-    <p className="help-hint">Enter <code>help -l</code> for command descriptions.</p>
-  </div>
+  return <ul className="help-list" aria-label="Available commands">
+    {helpEntries.filter(({name}) => name !== 'help -l').map(({name, directory}) =>
+      <li key={name} className={directory ? 'directory-name' : undefined}>{name}</li>
+    )}
+  </ul>
 }
 
 function TranscriptEntry({ entry, animateWelcome }) {
@@ -85,7 +82,7 @@ function TerminalWelcome({ path, animated, typeCommand }) {
           <BlockWord text={welcomePortfolio}/>
         </span>
       </h2>
-      <p className="terminal-help">Enter <code>'help'</code> to see available commands.</p>
+      <p className="terminal-help">Enter <code>'help'</code> to list commands. Add <code>'-l'</code> for short descriptions.</p>
     </div>
   </div>
 }
@@ -104,13 +101,13 @@ function TerminalHome({ playingWelcome, history, transcriptStart, showBanner }) 
   </div>
 }
 
-function TerminalFile({ path }) {
+function TerminalFile({ path, run }) {
   const [directory, id] = path
   const file = directories[directory].files[id]
   if (directory === 'projects') return <Content id={file.projectId}/>
   return <div className="content">
-    <h2>{file.title}</h2>
-    {directory === 'resume' ? <ResumeFile file={file}/> : <ExperienceEntry entry={file.entry}/>}
+    {directory === 'resume' ? <ResumeFile file={file}/> :
+      <ExperienceEntry entry={file.entry} run={run}/>}
   </div>
 }
 
@@ -131,8 +128,12 @@ function Shell({ showWelcome }) {
   const directory = directories[path[0]]
   const file = path.length === 2 ? directory.files[path[1]] : null
   const selectionLabel = !page && directory?.selectionLabel
+  const listedFiles = selectionLabel && history.slice(Math.max(transcriptStart, screen.commandIndex))
+    .some(entry => entry.listing?.length > 0)
+  const canOpenFile = listedFiles || screen?.returnedToDirectory
+  const directoryHint = canOpenFile ? 'Enter a filename to open it.' : 'Use ls to list files.'
   const placeholder = selectionLabel
-    ? `Select ${selectionLabel}, or press Enter or cd .. to go back`
+    ? (canOpenFile ? 'Enter a filename to open it, or press Enter or type cd .. to go back.' : directoryHint)
     : page ? 'Press Enter or cd .. to go back' : 'Type a command and press Enter'
   const viewport = useRef(null)
   const commandArea = useRef(null)
@@ -176,14 +177,14 @@ function Shell({ showWelcome }) {
     if (pending || playingWelcome === 'intro') return
     const firstEntry = page ? page.commandIndex + 1 : transcriptStart
     if (history.length <= firstEntry) viewport.current.scrollTop = 0
-    if (!page || history.length > firstEntry) scrollToPrompt()
+    if (!page || history.length > firstEntry) scrollToPrompt({ keepLatestEntry: true })
   }, [history, playingWelcome, page, pending, transcriptStart])
 
   useLayoutEffect(() => {
     if (completionOptions) scrollToPrompt()
   }, [completionOptions])
 
-  function scrollToPrompt() {
+  function scrollToPrompt({ keepLatestEntry = false } = {}) {
     const terminal = viewport.current
     const prompt = commandArea.current
     if (!terminal || !prompt) return
@@ -191,10 +192,21 @@ function Shell({ showWelcome }) {
     const view = terminal.getBoundingClientRect()
     const command = prompt.getBoundingClientRect()
     const edgeBuffer = Math.min(40, view.height * .1)
-    if (command.bottom <= view.bottom - edgeBuffer && command.top >= view.top) return
+    let nextScroll = terminal.scrollTop
+    if (command.bottom > view.bottom - edgeBuffer || command.top < view.top) {
+      // Advance in batches so the next few prompts can move down before we scroll again.
+      nextScroll += command.bottom - (view.top + view.height * .72)
+    }
 
-    // Advance in batches so the next few prompts can move down before we scroll again.
-    terminal.scrollTop += command.bottom - (view.top + view.height * .72)
+    if (keepLatestEntry) {
+      const latest = terminal.querySelector('.terminal-transcript')?.lastElementChild
+      if (latest) {
+        const entryTop = latest.getBoundingClientRect().top
+        // Keep the submitted command visible even if the output extends below the viewport.
+        nextScroll = Math.min(nextScroll, terminal.scrollTop + entryTop - view.top - 16)
+      }
+    }
+    if (nextScroll !== terminal.scrollTop) terminal.scrollTop = Math.max(0, nextScroll)
   }
 
   function openScreen(destination) {
@@ -202,7 +214,9 @@ function Shell({ showWelcome }) {
       setScreen({ ...destination, reveal: screen?.reveal })
       return
     }
-    const nextScreen = { ...destination, reveal: true }
+    const returnedToDirectory = Boolean(page && !destination.program && destination.path.length === 1 &&
+      destination.path[0] === workingDirectory[0])
+    const nextScreen = { ...destination, reveal: true, returnedToDirectory }
     if (matchMedia(motionPreference).matches) setScreen(nextScreen)
     else setPending(nextScreen)
   }
@@ -227,7 +241,6 @@ function Shell({ showWelcome }) {
       const target = cdTarget || '/'
       const next = target === '..' || target === '../' ? parentPath() : resolvePath(target, workingDirectory)
       if (!next) failure = 'no such directory'
-      else if (next.length > 1 && target !== '..' && target !== '../') failure = 'not a directory'
       else destination = { path: next }
     } else if (programs.includes(cmd)) {
       destination = { path, program: cmd }
@@ -243,7 +256,8 @@ function Shell({ showWelcome }) {
       }
       else failure = 'command not found'
     }
-    const error = failure ? `error '${entered}': ${failure}.` : null
+    const suggestion = failure === 'command not found' ? suggestCommand(cmd, workingDirectory) : null
+    const error = failure ? `error '${entered}': ${failure}.${suggestion ? ` Try '${suggestion}'.` : ''}` : null
     setValue('')
     setCompletionOptions(null)
     setIndex(history.length + 1)
@@ -273,7 +287,7 @@ function Shell({ showWelcome }) {
 
   function completeCommand(event) {
     const field = event.currentTarget
-    if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing ||
+    if (event.nativeEvent.isComposing ||
         field.selectionStart !== value.length || field.selectionEnd !== value.length || pending) return
 
     const query = completionQuery
@@ -288,25 +302,32 @@ function Shell({ showWelcome }) {
     while (!matches.every(cmd => cmd.startsWith(prefix))) prefix = prefix.slice(0, -1)
     const completion = partialWithSlash ? prefix + '/' : prefix
     if (matches.length && completion !== value) {
-      event.preventDefault()
       setValue(completion)
       setCompletionOptions(null)
     } else if (directoryPath && directoryPath.length < 2 && !completionOptions) {
-      event.preventDefault()
-      setCompletionOptions(listDirectory(directoryPath))
+      const entries = listDirectory(directoryPath)
+      if (entries.length === 1 && !entries[0].directory) {
+        const directoryPrefix = target.endsWith('/') ? target : target + '/'
+        const commandPrefix = query.startsWith('cd/') ? 'cd' : 'cd '
+        setValue(commandPrefix + directoryPrefix + entries[0].name)
+      } else {
+        setCompletionOptions(entries)
+      }
     } else if (matches.length > 1 && !completionOptions) {
-      event.preventDefault()
       setCompletionOptions(matches.map(cmd => {
         const cdTarget = directoryCommandTarget(cmd)
         const name = cdTarget ?? cmd
-        return {name, directory: cdTarget !== null || resolvePath(name, workingDirectory)?.length === 1}
+        return {name, directory: resolvePath(name, workingDirectory)?.length === 1}
       }))
     }
   }
 
   function handleCommandKey(event) {
     if (event.key === 'Tab') {
-      completeCommand(event)
+      if (!event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        event.preventDefault()
+        completeCommand(event)
+      }
       return
     }
     if (event.key === 'Enter' && event.repeat) event.preventDefault()
@@ -341,7 +362,7 @@ function Shell({ showWelcome }) {
     aria-busy={Boolean(pending)}
     onClick={event => {
       if (animatingWelcome) return
-      if (event.target.closest('a, button, input, textarea, select, [contenteditable]')) return
+      if (event.target.closest('a, button, input, textarea, select, [contenteditable], .resume-preview, .contact-form')) return
       if (window.getSelection()?.isCollapsed === false) return
       input.current?.focus({preventScroll: true})
       scrollToPrompt()
@@ -373,7 +394,7 @@ function Shell({ showWelcome }) {
         {page ?
           <section className="terminal-page" key={page.program ?? displayPath(path)} ref={screenFocus} tabIndex={-1}
             aria-label={sections[page.program] ?? file?.title ?? directory?.title}>
-            {page.program ? <Content id={page.program} select={run}/> : <TerminalFile path={path}/>}
+            {page.program ? <Content id={page.program}/> : <TerminalFile path={path} run={run}/>}
             <Transcript history={history} start={Math.max(transcriptStart, page.commandIndex + 1)}
               playingWelcome={playingWelcome} label="Program output"/>
           </section>
@@ -392,7 +413,7 @@ function Shell({ showWelcome }) {
             }} onBlur={() => setCompletionOptions(null)} onKeyDown={handleCommandKey}
               autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="enter"
               aria-label="Terminal command"
-              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ` Type the name of ${selectionLabel} to open it.` : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
+              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ' ' + directoryHint : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
               placeholder={placeholder}/>
             {selectionLabel && <span className="directory-input-hint" aria-hidden="true">{placeholder}</span>}
           </form>
