@@ -129,7 +129,7 @@ function Shell({ showWelcome }) {
   const file = path.length === 2 ? directory.files[path[1]] : null
   const selectionLabel = !page && directory?.selectionLabel
   const placeholder = selectionLabel
-    ? `Select ${selectionLabel}, or press Enter or cd .. to go back`
+    ? `Type ls (or -ls) to list files, or enter a filename`
     : page ? 'Press Enter or cd .. to go back' : 'Type a command and press Enter'
   const viewport = useRef(null)
   const commandArea = useRef(null)
@@ -235,11 +235,10 @@ function Shell({ showWelcome }) {
       const target = cdTarget || '/'
       const next = target === '..' || target === '../' ? parentPath() : resolvePath(target, workingDirectory)
       if (!next) failure = 'no such directory'
-      else if (next.length > 1 && target !== '..' && target !== '../') failure = 'not a directory'
       else destination = { path: next }
     } else if (programs.includes(cmd)) {
       destination = { path, program: cmd }
-    } else if (cmd === 'ls') {
+    } else if (cmd === 'ls' || cmd === '-ls') {
       listing = listDirectory(workingDirectory)
     } else if (!terminalCommands.includes(cmd)) {
       const rootDirectory = resolvePath(cmd, homePath)
@@ -303,7 +302,8 @@ function Shell({ showWelcome }) {
       const entries = listDirectory(directoryPath)
       if (entries.length === 1 && !entries[0].directory) {
         const directoryPrefix = target.endsWith('/') ? target : target + '/'
-        setValue(directoryPrefix + entries[0].name)
+        const commandPrefix = query.startsWith('cd/') ? 'cd' : 'cd '
+        setValue(commandPrefix + directoryPrefix + entries[0].name)
       } else {
         setCompletionOptions(entries)
       }
@@ -311,7 +311,7 @@ function Shell({ showWelcome }) {
       setCompletionOptions(matches.map(cmd => {
         const cdTarget = directoryCommandTarget(cmd)
         const name = cdTarget ?? cmd
-        return {name, directory: cdTarget !== null || resolvePath(name, workingDirectory)?.length === 1}
+        return {name, directory: resolvePath(name, workingDirectory)?.length === 1}
       }))
     }
   }
@@ -407,7 +407,7 @@ function Shell({ showWelcome }) {
             }} onBlur={() => setCompletionOptions(null)} onKeyDown={handleCommandKey}
               autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="enter"
               aria-label="Terminal command"
-              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ` Type the name of ${selectionLabel} to open it.` : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
+              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ` Type ls or -ls to list files, or type the name of ${selectionLabel} to open it.` : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
               placeholder={placeholder}/>
             {selectionLabel && <span className="directory-input-hint" aria-hidden="true">{placeholder}</span>}
           </form>

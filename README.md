@@ -21,7 +21,7 @@ Commands like `whoami`, `skills` and `contact` open their own screens. Enter `we
 
 Use `help -l` for command descriptions and `pwd` to print the current directory. With focus in the Terminal, press Ctrl+L to clear the transcript while keeping your current input. You can also enter `clear`.
 
-Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents. If the directory contains exactly one file, Tab fills in the file path so you can open it with Enter. Tab keeps focus in the prompt. Use Shift+Tab to leave it and reach other controls.
+Press Tab to complete a command or directory from the root prompt, or a file in the current directory. Type an explicit path to complete names in another directory. After completing a directory path such as `cd projects/`, press Tab again to list its contents. If the directory contains exactly one file, Tab fills in the file path so you can open it with Enter. Tab keeps focus in the prompt. Use Shift+Tab to leave it and reach other controls.
 
 ## Edit the content
 

@@ -7,50 +7,65 @@ GlobalWorkerOptions.workerSrc = workerUrl
 function ResumePage({ page, width, total }) {
   const canvas = useRef(null)
   const textContainer = useRef(null)
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState('loading')
   const original = page.getViewport({ scale: 1 })
 
   useEffect(() => {
     const viewport = page.getViewport({ scale: width / original.width })
     const outputScale = Math.min(window.devicePixelRatio || 1, 2)
     const target = canvas.current
-    const text = textContainer.current
-    target.width = Math.ceil(viewport.width * outputScale)
-    target.height = Math.ceil(viewport.height * outputScale)
-    text.replaceChildren()
+    const nextCanvas = document.createElement('canvas')
+    const text = document.createElement('div')
+    nextCanvas.width = Math.ceil(viewport.width * outputScale)
+    nextCanvas.height = Math.ceil(viewport.height * outputScale)
+    text.className = 'resume-text-layer'
     text.style.setProperty('--total-scale-factor', String(viewport.scale * page.userUnit))
 
     let cancelled = false
-    const drawing = page.render({
-      canvas: target,
-      viewport,
-      transform: [outputScale, 0, 0, outputScale, 0, 0],
-    })
-    const textLayer = new TextLayer({
-      textContentSource: page.streamTextContent(),
-      container: text,
-      viewport,
-    })
-    drawing.promise.then(() => {
-      if (!cancelled) setFailed(false)
-    }).catch(() => {
-      if (!cancelled) setFailed(true)
-    })
-    textLayer.render().catch(() => {
-      if (!cancelled) text.replaceChildren()
-    })
+    let drawing
+    let textLayer
+    async function renderPage() {
+      try {
+        drawing = page.render({
+          canvas: nextCanvas,
+          viewport,
+          transform: [outputScale, 0, 0, outputScale, 0, 0],
+        })
+        await drawing.promise
+        if (cancelled) return
+
+        // Keep the last rendered page visible until the replacement pixels are ready.
+        target.width = nextCanvas.width
+        target.height = nextCanvas.height
+        target.getContext('2d').drawImage(nextCanvas, 0, 0)
+        textContainer.current.replaceChildren(text)
+        setStatus('ready')
+      } catch {
+        if (!cancelled) setStatus('failed')
+        return
+      }
+      try {
+        textLayer = new TextLayer({textContentSource: page.streamTextContent(), container: text, viewport})
+        await textLayer.render()
+      } catch {
+        text.replaceChildren()
+      }
+    }
+    renderPage()
     return () => {
       cancelled = true
-      drawing.cancel()
-      textLayer.cancel()
+      drawing?.cancel()
+      textLayer?.cancel()
     }
   }, [page, width, original.width])
 
   return <figure className="resume-sheet" style={{aspectRatio: original.width / original.height}}
     aria-label={`Resume page ${page.pageNumber} of ${total}`}>
     <canvas ref={canvas} aria-hidden="true"/>
-    <div className="resume-text-layer" ref={textContainer}/>
-    {failed && <p className="resume-page-error" role="status">This page could not load. Open the PDF to read it.</p>}
+    <div ref={textContainer}/>
+    {status !== 'ready' && <p className="resume-page-status" role="status">
+      {status === 'loading' ? 'Rendering resume…' : 'This page could not load. Open the PDF to read it.'}
+    </p>}
   </figure>
 }
 
@@ -68,9 +83,10 @@ export default function ResumePreview({ url }) {
 
   useEffect(() => {
     let cancelled = false
-    const loading = getDocument({ url })
+    let loading
     async function loadPages() {
       try {
+        loading = getDocument({ url })
         const document = await loading.promise
         const loadedPages = await Promise.all(Array.from({length: document.numPages},
           (_, index) => document.getPage(index + 1)))
@@ -82,7 +98,7 @@ export default function ResumePreview({ url }) {
     loadPages()
     return () => {
       cancelled = true
-      void loading.destroy().catch(() => {})
+      void loading?.destroy().catch(() => {})
     }
   }, [url])
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useId, useRef, useState } from 'react'
 import { ArrowUpRight, Image, Mail } from 'lucide-react'
 import { profile, links, skills, projects } from './data'
 import ProfilePicture from './ProfilePicture'
@@ -137,34 +137,53 @@ function Link({ label, url }) {
   </a> : <div>{label} <small>— {missing}</small></div>
 }
 
+class ResumePreviewBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed
+      ? <p role="status">The preview could not load. Open the PDF using the resume heading.</p>
+      : this.props.children
+  }
+}
+
 export function ResumeFile({ file }) {
   const title = file.title + ' Resume'
   if (!file.url) return <><h2>{title}</h2><p>Resume — {missing}</p></>
   return <>
     <h2 className="resume-heading"><Link label={title} url={file.url}/></h2>
-    <Suspense fallback={<p role="status">Loading resume…</p>}>
-      <ResumePreview key={file.url} url={file.url}/>
-    </Suspense>
+    <ResumePreviewBoundary key={file.url}>
+      <Suspense fallback={<p role="status">Loading resume…</p>}>
+        <ResumePreview url={file.url}/>
+      </Suspense>
+    </ResumePreviewBoundary>
   </>
 }
 
-function EntryFacts({ role, technologies, status }) {
+function EntryFacts({ role, technologies, skills, status }) {
   return <dl className="entry-facts">
     {role && <div><dt>My role</dt><dd>{role}</dd></div>}
     {status && <div><dt>Status</dt><dd>{status}</dd></div>}
-    {technologies?.length > 0 && <div>
-      <dt>{technologies.length === 1 ? 'Technology' : 'Technologies'}</dt>
-      <dd><ul className="entry-technologies">{technologies.map(name => <li key={name}>{name}</li>)}</ul></dd>
-    </div>}
+    {[[technologies?.length === 1 ? 'Technology' : 'Technologies', technologies], ['Skills', skills]]
+      .filter(([, items]) => items?.length).map(([label, items]) => <div key={label}>
+        <dt>{label}</dt>
+        <dd><ul className="entry-technologies">{items.map(name => <li key={name}>{name}</li>)}</ul></dd>
+      </div>)}
   </dl>
 }
 
 export function ExperienceEntry({ entry, run }) {
   return <PortfolioCard title={entry.organization} subtitle={entry.role}
-    metadata={[entry.dates, entry.location].filter(Boolean).join(' · ')}
+    metadata={entry.theme === 'kpmg' ? <>{entry.dates}<br/>{entry.location}</> :
+      [entry.dates, entry.location].filter(Boolean).join(' · ')}
     logo={entry.logo} theme={entry.theme} description={entry.description}
     footer={<>
-      {(entry.technologies?.length > 0 || entry.status) && <EntryFacts technologies={entry.technologies} status={entry.status}/>}
+      {(entry.technologies?.length > 0 || entry.skills?.length > 0 || entry.status) &&
+        <EntryFacts technologies={entry.technologies} skills={entry.skills} status={entry.status}/>}
       {entry.relatedProjects?.length > 0 && <div className="entry-links">
         <span>Related projects</span>
         {entry.relatedProjects.map(id => <button key={id} type="button"
@@ -184,9 +203,10 @@ export function Content({ id }) {
   if (id === 'whoami') body = <About/>
   else if (project?.subtitle) body = <PortfolioCard title={project.title} subtitle={project.subtitle}
     logo={project.logo} theme={project.theme} description={project.details}
-    footer={(project.role || project.technologies?.length > 0 || project.url) && <>
-      <EntryFacts role={project.role} technologies={project.technologies}/>
-      {project.url && <Link label="Project link" url={project.url}/>}
+    footer={(project.role || project.technologies?.length > 0 || project.url || project.linkNote) && <>
+      {(project.role || project.technologies?.length > 0) && <EntryFacts role={project.role} technologies={project.technologies}/>}
+      {project.url && <Link label={project.linkLabel ?? 'Project link'} url={project.url}/>}
+      {project.linkNote && <small>{project.linkNote}</small>}
     </>}>
     {project.image && <img src={project.image} alt={project.alt}/>}
   </PortfolioCard>

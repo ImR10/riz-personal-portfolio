@@ -61,11 +61,12 @@ My work includes designing Java interfaces between Yamcs, GNU Radio, and mission
     organization: 'University of Georgia',
     role: 'Machine Learning / AI Undergraduate Researcher',
     dates: 'August 2025 – January 2026',
-    location: 'Athens, GA',
+    theme: 'climate',
     description: `As an undergraduate researcher at UGA, I explored how machine learning could be used to model environmental processes. My work involved training an AI emulator with TensorFlow to help predict forest carbon sequestration and working on forecasts related to photosynthesis.
 
 This experience introduced me to applying machine learning to climate-related research and working with scientific data.`,
-    technologies: ['TensorFlow'],
+    technologies: ['TensorFlow', 'NumPy', 'pandas', 'Jupyter Notebook', 'Matplotlib'],
+    skills: ['Data preprocessing', 'Data visualization', 'Machine learning'],
   },
   {
     id: 'kpmg.txt',
@@ -73,6 +74,8 @@ This experience introduced me to applying machine learning to climate-related re
     role: 'Incoming Software Engineer Intern',
     dates: 'May 2027 – August 2027',
     location: 'McLean, VA',
+    theme: 'kpmg',
+    logo: { file: 'kpmg-logo.svg', alt: 'KPMG logo' },
     description: 'I’ll be joining KPMG as a Software Engineer Intern in the Federal Advisory practice. I’m looking forward to working on software solutions for federal clients and gaining experience with the technologies and processes used to modernize large-scale systems.',
     status: 'Incoming',
   },
@@ -97,24 +100,35 @@ I’m developing GitHub Actions workflows for unit, integration, and regression 
   mock_depacketizer: {
     filename: 'mock_depacketizer.txt',
     title: 'Mock Depacketizer',
-    subtitle: 'Project details pending',
-    details: 'Project description, my contributions, and technologies will be added here.',
+    subtitle: 'CCSDS Packet Handling',
+    details: `I built a mock depacketizer using the CCSDS standard to support packet handling for uplink and downlink.
+
+More project details coming soon.`,
+    url: 'https://github.com/ImR10/SSRL_COSMO_mock_depacketizer',
+    linkLabel: 'GitHub',
   },
   nutrislice_meal_prepper: {
+    filename: 'nutrislice_meal_prepper.txt',
     title: 'Nutrislice Meal Prepper',
     aliases: ['nutrislice'],
-    summary: '',
-    details: '',
-    image: '',
-    alt: '',
-    url: '',
+    subtitle: 'Dining Hall Nutrition Planner',
+    theme: 'nutrislice',
+    details: `I deployed a full-stack app with 20+ users that fetches and caches daily dining hall menus from the NutriSlice API. It uses a greedy algorithm to optimize meal selections.
+
+I built a RESTful Flask backend that uses JWT authentication and bcrypt password hashing, with SQLAlchemy to manage user accounts.`,
+    technologies: ['Python', 'Flask', 'SQLAlchemy', 'React.js', 'JWT', 'bcrypt', 'REST API'],
+    url: 'https://github.com/ImR10/nutrislice-meal-prepper',
+    linkLabel: 'GitHub',
   },
   dormOS: {
+    filename: 'dormOS.txt',
     title: 'dormOS',
-    summary: '',
-    details: '',
-    image: '',
-    alt: '',
-    url: '',
+    subtitle: 'Smart Dorm Automation',
+    theme: 'dormos',
+    details: `dormOS is a smart dorm automation project that brings custom hardware devices together in one app. Built around ESP32 microcontrollers, it aims to monitor room conditions and control features like lighting, blinds, and an AC unit.
+
+A planned dashboard will display device status, weather, and upcoming events. The project combines embedded programming, electronics, and full-stack development.`,
+    technologies: ['ESP32'],
+    linkNote: 'GitHub link coming soon.',
   },
 }

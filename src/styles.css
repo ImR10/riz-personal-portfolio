@@ -229,6 +229,23 @@ strong,h2 { font-weight:600; color:var(--white) }
   --card-accent:#d9c0ff;
   --card-gradient:linear-gradient(105deg,#261b38,#111 75%);
 }
+.portfolio-card[data-theme="nutrislice"] {
+  --card-accent:#f4c9a2;
+  --card-gradient:linear-gradient(112deg,#5a211f,#332421 48%,#163b28);
+}
+.portfolio-card[data-theme="dormos"] {
+  --card-gradient:linear-gradient(112deg,#fff,#dfe3e8);
+}
+.portfolio-card[data-theme="dormos"] .card-heading h2 { color:#16181b }
+.portfolio-card[data-theme="dormos"] .card-subtitle { color:#424851 }
+.portfolio-card[data-theme="climate"] {
+  --card-accent:#a8e7b9;
+  --card-gradient:linear-gradient(110deg,#214a31,#102921 66%,#101c17);
+}
+.portfolio-card[data-theme="kpmg"] {
+  --card-accent:#b8d4ff;
+  --card-gradient:linear-gradient(110deg,#123787,#102653 62%,#101a2d);
+}
 .card-heading {
   display:flex;
   align-items:center;
@@ -244,6 +261,7 @@ strong,h2 { font-weight:600; color:var(--white) }
 /* Show the SSRL wordmark from the lower center of the COSMO patch. */
 .content .card-logo-ssrl img { position:absolute; width:358.333%; max-width:none; left:-130%; top:-1541% }
 .card-logo-orbit img { border-radius:50% }
+.card-logo-kpmg { padding:8px; border-radius:4px; background:#f4f8ff }
 .about-avatar { flex:none; width:clamp(58px,10vw,108px) }
 .content .about-avatar img { margin:0 }
 .card-heading h2 { font-size:clamp(20px,4vw,38px); margin:0 0 5px }
@@ -306,7 +324,7 @@ strong,h2 { font-weight:600; color:var(--white) }
 }
 .resume-text-layer .markedContent { display:contents }
 .resume-text-layer ::selection { background:#5489d766 }
-.resume-page-error { position:absolute; inset:0; padding:16px; color:#222 }
+.resume-page-status { position:absolute; inset:0; padding:16px; color:#222 }
 .prompt,.terminal-command > form { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 1ch; align-items:start }
 .prompt { margin-bottom:12px; color:var(--white) }
 .prompt-dollar { color:var(--accent-text) }

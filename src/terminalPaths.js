@@ -83,7 +83,8 @@ export function suggestCommand(input, base) {
   }
 
   const names = [...terminalCommands, ...Object.keys(directories),
-    ...Object.values(directories).flatMap(({files}) => Object.keys(files))]
+    ...Object.values(directories).flatMap(({files}) => Object.entries(files)
+      .flatMap(([name, file]) => [name, ...(file.aliases ?? [])]))]
   return names.find(name => name.toLowerCase() === input.toLowerCase())
 }
 
@@ -107,9 +108,11 @@ export function findNamedFile(input) {
 
 export function resolvePath(target, base) {
   const startsAtRoot = target === rootPath || target.startsWith(rootPath + '/')
-  const absolute = startsAtRoot || /^(\/|~(?:\/|$))/.test(target)
+  const portfolioPrefix = target.match(/^\/?portfolio(?=\/|$)/)?.[0]
+  const absolute = startsAtRoot || portfolioPrefix || /^(\/|~(?:\/|$))/.test(target)
   const path = absolute ? [] : [...base]
-  const relativeTarget = startsAtRoot ? target.slice(rootPath.length) : target.replace(/^~(?=\/|$)/, '')
+  const prefix = startsAtRoot ? rootPath : portfolioPrefix ?? ''
+  const relativeTarget = target.slice(prefix.length).replace(/^~(?=\/|$)/, '')
   for (const part of relativeTarget.split('/')) {
     if (!part || part === '.') continue
     if (part === '..') {
@@ -136,22 +139,12 @@ export function completionCandidates(query, base) {
   const prefix = target.slice(0, separator + 1)
   const parent = resolvePath(prefix, base)
   if (!parent) return []
-  const roots = Object.keys(directories)
   if (!changingDirectory && !prefix) {
-    const files = Object.values(directories).flatMap(({files}) =>
-      Object.entries(files).flatMap(([id, node]) => {
-        const hasFileCompletion = resolvePath(id, base)?.length === 2 || findNamedFile(id)
-        const aliases = (node.aliases ?? []).map(normalizeCommand)
-          .filter(alias => !hasFileCompletion || !id.startsWith(alias))
-        return [id, ...aliases]
-      })
-    ).filter(name => resolvePath(name, base)?.length === 2 || findNamedFile(name))
-    return [...new Set([...terminalCommands, ...roots, ...files])]
+    if (parent.length === 0) return [...terminalCommands, ...Object.keys(directories)]
+    return Object.keys(children(parent))
   }
-  if (changingDirectory && parent.length) {
-    return !prefix ? ['cd ..', 'cd /'] : []
-  }
-  return Object.keys(children(parent)).map(name => commandPrefix + prefix + name)
+  const names = Object.keys(children(parent)).map(name => commandPrefix + prefix + name)
+  return changingDirectory && parent.length && !prefix ? [...names, 'cd ..', 'cd /'] : names
 }
 
 export function displayPath(path) {
