@@ -14,6 +14,7 @@ export function directoryCommandTarget(command) {
 export const directories = {
   experiences: {
     title: 'Experience',
+    description: 'Browse experience entries.',
     selectionLabel: 'an experience',
     aliases: ['experience', 'exp'],
     files: Object.fromEntries(experience.map((entry, index) =>
@@ -22,6 +23,7 @@ export const directories = {
   },
   projects: {
     title: 'Projects',
+    description: 'Browse portfolio projects.',
     selectionLabel: 'a project',
     files: Object.fromEntries(Object.entries(projects).map(([id, project]) => [id, {
       title: project.title,
@@ -29,11 +31,30 @@ export const directories = {
       projectId: id,
     }])),
   },
-  resume: { title: 'Resume', selectionLabel: 'a resume', files: resumes },
+  resume: { title: 'Resume', description: 'Browse resume versions.', selectionLabel: 'a resume', files: resumes },
 }
 
 export const programs = ['whoami', 'skills', 'contact']
-export const terminalCommands = ['help', 'home', 'welcome', ...programs, 'cd', 'ls', 'clear']
+const descriptions = {
+  help: 'List available commands and folders.',
+  'help -l': 'Show a short description for each command.',
+  home: 'End this session and return to the opening screen.',
+  welcome: 'Print the welcome banner.',
+  whoami: 'Read about Rizwan.',
+  skills: 'View technical skills.',
+  contact: 'Find contact information.',
+  ls: 'List the current folder’s contents.',
+  pwd: 'Print the current folder path.',
+  clear: 'Clear the transcript. Ctrl+L does the same.',
+}
+
+export const terminalCommands = [...Object.keys(descriptions), 'cd']
+export const helpEntries = [
+  ...Object.entries(descriptions).map(([name, description]) => ({ name, description })),
+  ...Object.entries(directories).map(([name, { description }]) =>
+    ({ name: name + '/', description, directory: true })
+  ),
+]
 
 function children(path) {
   if (path.length === 0) return directories

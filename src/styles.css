@@ -177,7 +177,7 @@ strong,h2 { font-weight:600; color:var(--white) }
 .terminal-transcript { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--terminal-entry-gap); margin-top:var(--terminal-gap) }
 .terminal-transcript:empty { margin-top:0 }
 .terminal-transcript .prompt { margin:0 }
-.terminal-transcript .prompt + :is(.transcript-error,.help-list,.transcript-empty) { margin-top:var(--terminal-output-gap) }
+.terminal-transcript .prompt + :is(.transcript-error,.help-list,.transcript-empty,.transcript-text,.help-output,.help-details) { margin-top:var(--terminal-output-gap) }
 .terminal-welcome > .prompt { margin:0 0 var(--terminal-gap) }
 .terminal-transcript .terminal-welcome > .prompt { margin-bottom:var(--terminal-gap) }
 .transcript-error { color:var(--accent-text); white-space:pre-wrap; overflow-wrap:anywhere }
@@ -194,6 +194,11 @@ strong,h2 { font-weight:600; color:var(--white) }
 .directory-list { display:flex; flex-wrap:wrap; column-gap:28px }
 .directory-name { color:var(--accent-text) }
 .transcript-empty { color:var(--muted) }
+.help-hint { margin-top:var(--terminal-output-gap); color:var(--muted) }
+.help-hint code { color:var(--accent-text); font:inherit }
+.help-details { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 3ch; margin:0 }
+.help-details > div { display:contents }
+.help-details dd { margin:0; color:var(--muted) }
 @container (max-width:650px) {
   .terminal-banner-title { flex-direction:column; gap:8px; font-size:min(2.16cqw,11px) }
   .terminal-banner-lead { font-size:min(1.5cqw,7px) }

@@ -19,6 +19,8 @@ Enter `help` to see the commands and top-level directories. Enter `projects`, `e
 
 Commands like `whoami`, `skills` and `contact` open their own screens. Enter `welcome` to print the welcome banner in the current transcript. Use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
 
+Use `help -l` for command descriptions and `pwd` to print the current directory. With focus in the Terminal, press Ctrl+L to clear the transcript while keeping your current input. You can also enter `clear`.
+
 Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents without entering it.
 
 ## Edit the content

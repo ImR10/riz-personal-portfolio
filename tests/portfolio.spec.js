@@ -97,6 +97,41 @@ test('terminal commands, history, clear and section continuity', async ({ page }
   await expect(input).toHaveValue('clear')
 })
 
+test('pwd, detailed help and Ctrl+L work in the current directory', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
+  const input = page.getByRole('textbox', {name:'Terminal command'})
+  const output = page.getByRole('log', {name:'Terminal output'})
+  const run = async command => {
+    await input.fill(command)
+    await input.press('Enter')
+  }
+
+  await run('help')
+  await expect(output.getByRole('listitem').filter({hasText:/^pwd$/})).toBeVisible()
+  await expect(output.getByText('Enter help -l for command descriptions.')).toBeVisible()
+  await run('help -l')
+  const descriptions = output.locator('.help-details')
+  const command = descriptions.locator('dt').filter({hasText:/^pwd$/})
+  const description = descriptions.getByText('Print the current folder path.')
+  await expect(description).toBeVisible()
+  expect((await description.boundingBox()).x).toBeGreaterThan((await command.boundingBox()).x)
+
+  await run('cd projects')
+  await run('pwd')
+  await expect(output.locator('.transcript-text')).toHaveText('~/rizwan/portfolio/projects')
+  await input.fill('rivet')
+  await input.press('Control+l')
+  await expect(output).toBeEmpty()
+  await expect(page.locator('.terminal-banner')).toHaveCount(0)
+  await expect(input).toHaveValue('rivet')
+  await expect(input).toBeFocused()
+  await expect(page.locator('form .prompt-context')).toHaveText('~/rizwan/portfolio/projects (main)')
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('pwd')
+})
+
 test('submitted help text keeps its input position and size at desktop and mobile widths', async ({ page }) => {
   await page.emulateMedia({reducedMotion:'reduce'})
   const textMetrics = node => {

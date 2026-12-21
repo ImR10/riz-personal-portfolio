@@ -4,14 +4,13 @@ import { Terminal, Maximize, Minimize, GitBranch, Volume2, VolumeX } from 'lucid
 import Welcome from './Welcome'
 import { Content, ExperienceEntry, ResumeFile, sections } from './Content'
 import { blockText } from './pixelLetters'
-import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, listDirectory, normalizeCommand, programs, resolvePath, terminalCommands } from './terminalPaths'
+import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, terminalCommands } from './terminalPaths'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './styles.css'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
 const homePath = []
-const helpDirectories = listDirectory(homePath)
 const welcomeLead = blockText('WELCOME TO')
 const welcomeName = blockText("RIZWAN'S")
 const welcomePortfolio = blockText('PORTFOLIO')
@@ -42,15 +41,31 @@ function CommandEcho({ path, command, className }) {
   </div>
 }
 
+function HelpOutput({ detailed }) {
+  if (detailed) return <dl className="help-details" aria-label="Command descriptions">
+    {helpEntries.map(({name, description, directory}) => <div key={name}>
+      <dt className={directory ? 'directory-name' : undefined}>{name}</dt>
+      <dd>{description}</dd>
+    </div>)}
+  </dl>
+
+  return <div className="help-output">
+    <ul className="help-list" aria-label="Available commands">
+      {helpEntries.filter(({name}) => name !== 'help -l').map(({name, directory}) =>
+        <li key={name} className={directory ? 'directory-name' : undefined}>{name}</li>
+      )}
+    </ul>
+    <p className="help-hint">Enter <code>help -l</code> for command descriptions.</p>
+  </div>
+}
+
 function TranscriptEntry({ entry, animateWelcome }) {
   if (entry.cmd === 'welcome') return <TerminalWelcome path={entry.path} animated={animateWelcome}/>
   return <div>
     <CommandEcho path={entry.path} command={entry.echo}/>
     {entry.error && <p className="transcript-error">{entry.error}</p>}
-    {entry.cmd === 'help' && <ul className="help-list" aria-label="Available commands">
-      {terminalCommands.filter(command => command !== 'cd').map(command => <li key={command}>{command}</li>)}
-      {helpDirectories.map(({name}) => <li key={name} className="directory-name">{name}/</li>)}
-    </ul>}
+    {(entry.cmd === 'help' || entry.cmd === 'help -l') && <HelpOutput detailed={entry.cmd === 'help -l'}/>}
+    {entry.cmd === 'pwd' && <p className="transcript-text">{displayPath(entry.path)}</p>}
     {entry.listing?.length > 0 && <ul className="help-list directory-list" aria-label="Directory contents">
       {entry.listing.map(({name, directory}) =>
         <li key={name} className={directory ? 'directory-name' : undefined}>{name}{directory ? '/' : ''}</li>)}
@@ -82,9 +97,9 @@ function Transcript({ history, start, playingWelcome, label }) {
   </div>
 }
 
-function TerminalHome({ playingWelcome, history, transcriptStart }) {
+function TerminalHome({ playingWelcome, history, transcriptStart, showBanner }) {
   return <div className="terminal-home">
-    <TerminalWelcome animated={playingWelcome === 'intro'} typeCommand/>
+    {showBanner && <TerminalWelcome animated={playingWelcome === 'intro'} typeCommand/>}
     <Transcript history={history} start={transcriptStart} playingWelcome={playingWelcome} label="Terminal output"/>
   </div>
 }
@@ -107,7 +122,8 @@ function Shell({ showWelcome }) {
   const [screen, setScreen] = useState(null)
   const [pending, setPending] = useState(null)
   const [playingWelcome, setPlayingWelcome] = useState(() => matchMedia(motionPreference).matches ? null : 'intro')
-  const [transcriptStart, setTranscriptStart] = useState(0)
+  const [clearedAt, setClearedAt] = useState(null)
+  const transcriptStart = clearedAt ?? 0
   const path = screen?.path ?? homePath
   const page = screen?.program || path.length === 2 ? screen : null
   const workingDirectory = path.length === 2 ? path.slice(0, 1) : path
@@ -240,13 +256,19 @@ function Shell({ showWelcome }) {
       setPlayingWelcome(history.length)
     }
     if (cmd === 'clear') {
-      setTranscriptStart(history.length + 1)
-      input.current?.focus()
+      clearTranscript(history.length + 1)
       return
     }
     if (destination) {
       openScreen({ ...destination, commandIndex: history.length })
     }
+  }
+
+  function clearTranscript(start) {
+    setClearedAt(start)
+    setCompletionOptions(null)
+    viewport.current.scrollTop = 0
+    input.current?.focus({preventScroll:true})
   }
 
   function completeCommand(event) {
@@ -326,6 +348,12 @@ function Shell({ showWelcome }) {
     }}
     onKeyDown={event => {
     if (animatingWelcome) return
+    if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+        event.key.toLowerCase() === 'l' && !pending) {
+      event.preventDefault()
+      if (!event.repeat) clearTranscript(history.length)
+      return
+    }
     if (event.key === 'Escape' && (page || path.length)) {
       backToPrompt()
     }
@@ -350,7 +378,8 @@ function Shell({ showWelcome }) {
               playingWelcome={playingWelcome} label="Program output"/>
           </section>
         :
-          <TerminalHome playingWelcome={playingWelcome} history={history} transcriptStart={transcriptStart}/>
+          <TerminalHome playingWelcome={playingWelcome} history={history} transcriptStart={transcriptStart}
+            showBanner={clearedAt === null}/>
         }
         <div className={'terminal-command' + (animatingWelcome ? ' terminal-command-hidden' : '')} ref={commandArea}>
           <form onSubmit={submitCommand} className={selectionLabel ? 'directory-prompt' : undefined}>
