@@ -87,7 +87,10 @@ export function completionCandidates(query, base) {
   const roots = Object.keys(directories)
   if (!changingDirectory && !prefix) {
     const files = Object.values(directories).flatMap(({files}) =>
-      Object.entries(files).flatMap(([id, node]) => [id, ...(node.aliases ?? []).map(normalizeCommand)])
+      Object.entries(files).flatMap(([id, node]) => {
+        const aliases = (node.aliases ?? []).map(normalizeCommand).filter(alias => !id.startsWith(alias))
+        return [id, ...aliases]
+      })
     ).filter(name => resolvePath(name, base)?.length === 2 || findNamedFile(name))
     return [...new Set([...terminalCommands, ...roots, ...files])]
   }

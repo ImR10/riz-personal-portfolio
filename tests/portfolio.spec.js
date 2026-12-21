@@ -178,6 +178,14 @@ test('Tab completes commands and project names without trapping focus', async ({
   await input.fill('pro')
   await input.press('Tab')
   await expect(input).toHaveValue('projects')
+  for (const partial of ['nutri', 'nutrislice']) {
+    await input.fill(partial)
+    await input.press('Tab')
+    await expect(input).toHaveValue('nutrislice_meal_prepper')
+  }
+  await input.fill('ssr')
+  await input.press('Tab')
+  await expect(input).toHaveValue('ssrl')
   await input.fill('cd')
   const matches = page.getByRole('status', {name:'Command matches'})
   await expect(matches).toHaveCount(0)
