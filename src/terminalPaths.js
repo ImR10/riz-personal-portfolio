@@ -56,6 +56,37 @@ export const helpEntries = [
   ),
 ]
 
+const commandSuggestions = new Map(Object.entries({
+  whoami: ['about', 'bio', 'profile', 'who am i'],
+  help: ['commands', 'hlep', 'hepl', 'usage', '?', '--help'],
+  'help -l': ['-l', 'help --long', 'help --details'],
+  ls: ['dir', 'list'],
+  pwd: ['path', 'whereami', 'where am i'],
+  clear: ['cls', 'clear screen'],
+  home: ['exit', 'quit'],
+  skills: ['skill', 'stack', 'tech stack', 'tech_stack', 'technologies'],
+  contact: ['email', 'links', 'socials', 'github', 'linkedin'],
+  projects: ['project', 'projets', 'portfolio'],
+  experiences: ['jobs', 'work experience'],
+  resume: ['cv', 'résumé', 'resumes'],
+  main: ['swe'],
+}).flatMap(([command, alternatives]) => alternatives.map(alternative => [alternative, command])))
+
+export function suggestCommand(input, base) {
+  const shortcut = commandSuggestions.get(input.toLowerCase())
+  if (shortcut) return shortcut
+
+  if (input.startsWith('open ')) {
+    const name = input.slice(5)
+    const path = resolvePath(name, base) ?? findNamedFile(name)
+    if (path?.length === 2) return name
+  }
+
+  const names = [...terminalCommands, ...Object.keys(directories),
+    ...Object.values(directories).flatMap(({files}) => Object.keys(files))]
+  return names.find(name => name.toLowerCase() === input.toLowerCase())
+}
+
 function children(path) {
   if (path.length === 0) return directories
   if (path.length === 1) return directories[path[0]].files

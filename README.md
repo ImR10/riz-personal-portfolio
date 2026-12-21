@@ -15,21 +15,21 @@ Open the local URL Vite prints. In PowerShell, use `npm.cmd` if script execution
 
 Press **Enter** or select **Enter Terminal** on the welcome screen. Escape skips its intro animation. Selecting the title bar path returns to the welcome screen. Sound starts muted.
 
-Enter `help` to see the commands and top-level directories. Enter `projects`, `experiences` or `resume` to enter that folder and list its contents. Use `cd/projects` or `cd projects` to enter Projects without listing its contents. Command and file names are case-sensitive. Project files include `rivet`, `orbit`, `nutrislice_meal_prepper` and `dormOS`. In Resume, enter `swe`. Use `ls` to list the current directory and `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to the root prompt, or `home` to end the Terminal session and return to the opening screen. Entering again starts a fresh transcript and history.
+Enter `help` to see the commands and top-level directories. Enter `projects`, `experiences` or `resume` to enter that folder and list its contents. Use `cd/projects` or `cd projects` to enter Projects without listing its contents. Command and file names are case-sensitive. Project files include `rivet`, `orbit`, `nutrislice_meal_prepper` and `dormOS`. In Resume, enter `main` to find the PDF. Use `ls` to list the current directory and `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to the root prompt, or `home` to end the Terminal session and return to the opening screen. Entering again starts a fresh transcript and history.
 
 Commands like `whoami`, `skills` and `contact` open their own screens. Enter `welcome` to print the welcome banner in the current transcript. Use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
 
 Use `help -l` for command descriptions and `pwd` to print the current directory. With focus in the Terminal, press Ctrl+L to clear the transcript while keeping your current input. You can also enter `clear`.
 
-Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents without entering it.
+Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents. If the directory contains exactly one file, Tab fills in the file path so you can open it with Enter.
 
 ## Edit the content
 
 Edit [src/data.js](src/data.js) to update the portfolio. Empty fields display placeholders or omit optional copy.
 
 - **profile** holds your name, school, studies and optional bio.
-- **links** takes a plain email address, full GitHub and LinkedIn URLs, and a resume URL. Put a PDF at `public/resume.pdf` and set `Resume` to `'./resume.pdf'` to host it here.
-- **resumes** lists the files in the Resume directory. The `swe` entry uses the main resume link. Add a new key with a `title` and `url` to add another version.
+- **links** takes a plain email address, full social URLs, and a resume URL. Replace `public/syed_hoque_CS_resume.pdf` when the main resume is updated. The Terminal renders the PDF inline, and the resume heading opens the PDF in a new tab.
+- **resumes** lists the files in the Resume directory. The `main` entry uses the main resume link. Add a new key with a `title` and `url` to add another version.
 - **skills** takes an array of strings.
 - **experience** takes an array of objects with `role`, `organization`, `dates` and `description` strings.
 - **projects** uses case-sensitive keys and optional `aliases` for Terminal commands. Use lowercase snake_case for multiword names, or the project's established spelling, such as `dormOS`. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.

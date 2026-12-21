@@ -4,7 +4,7 @@ import { Terminal, Maximize, Minimize, GitBranch, Volume2, VolumeX } from 'lucid
 import Welcome from './Welcome'
 import { Content, ExperienceEntry, ResumeFile, sections } from './Content'
 import { blockText } from './pixelLetters'
-import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, terminalCommands } from './terminalPaths'
+import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, suggestCommand, terminalCommands } from './terminalPaths'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './styles.css'
@@ -49,14 +49,11 @@ function HelpOutput({ detailed }) {
     </div>)}
   </dl>
 
-  return <div className="help-output">
-    <ul className="help-list" aria-label="Available commands">
-      {helpEntries.filter(({name}) => name !== 'help -l').map(({name, directory}) =>
-        <li key={name} className={directory ? 'directory-name' : undefined}>{name}</li>
-      )}
-    </ul>
-    <p className="help-hint">Enter <code>help -l</code> for command descriptions.</p>
-  </div>
+  return <ul className="help-list" aria-label="Available commands">
+    {helpEntries.filter(({name}) => name !== 'help -l').map(({name, directory}) =>
+      <li key={name} className={directory ? 'directory-name' : undefined}>{name}</li>
+    )}
+  </ul>
 }
 
 function TranscriptEntry({ entry, animateWelcome }) {
@@ -85,7 +82,7 @@ function TerminalWelcome({ path, animated, typeCommand }) {
           <BlockWord text={welcomePortfolio}/>
         </span>
       </h2>
-      <p className="terminal-help">Enter <code>'help'</code> to see available commands.</p>
+      <p className="terminal-help">Enter <code>'help'</code> to list commands. Add <code>'-l'</code> for short descriptions.</p>
     </div>
   </div>
 }
@@ -109,8 +106,8 @@ function TerminalFile({ path }) {
   const file = directories[directory].files[id]
   if (directory === 'projects') return <Content id={file.projectId}/>
   return <div className="content">
-    <h2>{file.title}</h2>
-    {directory === 'resume' ? <ResumeFile file={file}/> : <ExperienceEntry entry={file.entry}/>}
+    {directory === 'resume' ? <ResumeFile file={file}/> :
+      <><h2>{file.title}</h2><ExperienceEntry entry={file.entry}/></>}
   </div>
 }
 
@@ -176,14 +173,14 @@ function Shell({ showWelcome }) {
     if (pending || playingWelcome === 'intro') return
     const firstEntry = page ? page.commandIndex + 1 : transcriptStart
     if (history.length <= firstEntry) viewport.current.scrollTop = 0
-    if (!page || history.length > firstEntry) scrollToPrompt()
+    if (!page || history.length > firstEntry) scrollToPrompt({ keepLatestEntry: true })
   }, [history, playingWelcome, page, pending, transcriptStart])
 
   useLayoutEffect(() => {
     if (completionOptions) scrollToPrompt()
   }, [completionOptions])
 
-  function scrollToPrompt() {
+  function scrollToPrompt({ keepLatestEntry = false } = {}) {
     const terminal = viewport.current
     const prompt = commandArea.current
     if (!terminal || !prompt) return
@@ -191,10 +188,21 @@ function Shell({ showWelcome }) {
     const view = terminal.getBoundingClientRect()
     const command = prompt.getBoundingClientRect()
     const edgeBuffer = Math.min(40, view.height * .1)
-    if (command.bottom <= view.bottom - edgeBuffer && command.top >= view.top) return
+    let nextScroll = terminal.scrollTop
+    if (command.bottom > view.bottom - edgeBuffer || command.top < view.top) {
+      // Advance in batches so the next few prompts can move down before we scroll again.
+      nextScroll += command.bottom - (view.top + view.height * .72)
+    }
 
-    // Advance in batches so the next few prompts can move down before we scroll again.
-    terminal.scrollTop += command.bottom - (view.top + view.height * .72)
+    if (keepLatestEntry) {
+      const latest = terminal.querySelector('.terminal-transcript')?.lastElementChild
+      if (latest) {
+        const entryTop = latest.getBoundingClientRect().top
+        // Keep the submitted command visible even if the output extends below the viewport.
+        nextScroll = Math.min(nextScroll, terminal.scrollTop + entryTop - view.top - 16)
+      }
+    }
+    if (nextScroll !== terminal.scrollTop) terminal.scrollTop = Math.max(0, nextScroll)
   }
 
   function openScreen(destination) {
@@ -243,7 +251,8 @@ function Shell({ showWelcome }) {
       }
       else failure = 'command not found'
     }
-    const error = failure ? `error '${entered}': ${failure}.` : null
+    const suggestion = failure === 'command not found' ? suggestCommand(cmd, workingDirectory) : null
+    const error = failure ? `error '${entered}': ${failure}.${suggestion ? ` Try '${suggestion}'.` : ''}` : null
     setValue('')
     setCompletionOptions(null)
     setIndex(history.length + 1)
@@ -293,7 +302,13 @@ function Shell({ showWelcome }) {
       setCompletionOptions(null)
     } else if (directoryPath && directoryPath.length < 2 && !completionOptions) {
       event.preventDefault()
-      setCompletionOptions(listDirectory(directoryPath))
+      const entries = listDirectory(directoryPath)
+      if (entries.length === 1 && !entries[0].directory) {
+        const directoryPrefix = target.endsWith('/') ? target : target + '/'
+        setValue(directoryPrefix + entries[0].name)
+      } else {
+        setCompletionOptions(entries)
+      }
     } else if (matches.length > 1 && !completionOptions) {
       event.preventDefault()
       setCompletionOptions(matches.map(cmd => {
@@ -341,7 +356,7 @@ function Shell({ showWelcome }) {
     aria-busy={Boolean(pending)}
     onClick={event => {
       if (animatingWelcome) return
-      if (event.target.closest('a, button, input, textarea, select, [contenteditable]')) return
+      if (event.target.closest('a, button, input, textarea, select, [contenteditable], .resume-preview')) return
       if (window.getSelection()?.isCollapsed === false) return
       input.current?.focus({preventScroll: true})
       scrollToPrompt()

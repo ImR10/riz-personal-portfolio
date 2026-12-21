@@ -1,20 +1,30 @@
+import { lazy, Suspense } from 'react'
 import { ArrowUpRight, Image, ChevronRight } from 'lucide-react'
-import { profile, links, skills, projects } from './data'
+import { profile, links, linkPlaceholders, skills, projects } from './data'
 
 export const sections = {
   whoami: 'About', projects: 'Projects', experience: 'Experience',
   skills: 'Skills', contact: 'Contact', resume: 'Resume',
 }
 const missing = 'Not provided yet'
+const ResumePreview = lazy(() => import('./ResumePreview'))
+const aboutLinks = ['GitHub', 'LinkedIn', 'X', 'TikTok']
 
 function Link({ label, url }) {
   return url ? <a href={label === 'Email' ? 'mailto:' + url : url} target="_blank" rel="noreferrer">
     {label === 'Email' ? url : label} <ArrowUpRight/>
-  </a> : <div>{label} <small>— {missing}</small></div>
+  </a> : <div>{label} <small>— {linkPlaceholders[label] ?? missing}</small></div>
 }
 
 export function ResumeFile({ file }) {
-  return <Link label={file.title + ' resume'} url={file.url}/>
+  const title = file.title + ' Resume'
+  if (!file.url) return <><h2>{title}</h2><p>Resume — {missing}</p></>
+  return <>
+    <h2 className="resume-heading"><Link label={title} url={file.url}/></h2>
+    <Suspense fallback={<p role="status">Loading resume…</p>}>
+      <ResumePreview key={file.url} url={file.url}/>
+    </Suspense>
+  </>
 }
 
 export function ExperienceEntry({ entry }) {
@@ -29,8 +39,11 @@ export function Content({ id, select }) {
   let body
   if (id === 'whoami') body = <>
     <h2>{profile.name}</h2>
-    <p>{profile.studies} student at the {profile.school}.</p>
-    {profile.bio && <p>{profile.bio}</p>}
+    {profile.bio ? profile.bio.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>) :
+      <p>{profile.studies} student at the {profile.school}.</p>}
+    <ul className="profile-links" aria-label="Social links">
+      {aboutLinks.map(label => <li key={label}><Link label={label} url={links[label]}/></li>)}
+    </ul>
     <div className="choices">{['projects', 'contact', 'resume'].map(key =>
       <button key={key} onClick={() => select(key)}>{sections[key]} <ChevronRight/></button>)}</div>
   </>
