@@ -219,7 +219,7 @@ strong,h2 { font-weight:600; color:var(--white) }
 }
 .portfolio-card[data-theme="rivet"] {
   --card-accent:#b4c6ff;
-  --card-gradient:linear-gradient(112deg,#122b40,#191e36 54%,#251638);
+  --card-gradient:linear-gradient(105deg,#122b40,#221937 47%,#08080c 83%,#000);
 }
 .portfolio-card[data-theme="ssrl"] {
   --card-accent:#d7d9de;
@@ -234,10 +234,9 @@ strong,h2 { font-weight:600; color:var(--white) }
   --card-gradient:linear-gradient(112deg,#5a211f,#332421 48%,#163b28);
 }
 .portfolio-card[data-theme="dormos"] {
-  --card-gradient:linear-gradient(112deg,#fff,#dfe3e8);
+  --card-accent:#e1e6ed;
+  --card-gradient:linear-gradient(108deg,#4d5057,#282b30 48%,#111 92%);
 }
-.portfolio-card[data-theme="dormos"] .card-heading h2 { color:#16181b }
-.portfolio-card[data-theme="dormos"] .card-subtitle { color:#424851 }
 .portfolio-card[data-theme="climate"] {
   --card-accent:#a8e7b9;
   --card-gradient:linear-gradient(110deg,#214a31,#102921 66%,#101c17);
@@ -256,7 +255,6 @@ strong,h2 { font-weight:600; color:var(--white) }
 }
 .card-logo { flex:none; margin-left:auto; width:clamp(54px,14vw,126px); height:auto }
 .content .card-logo img { margin:0 }
-.card-logo-rivet { filter:brightness(1.35) }
 .card-logo-ssrl { position:relative; overflow:hidden; aspect-ratio:600 / 110; mix-blend-mode:screen }
 /* Show the SSRL wordmark from the lower center of the COSMO patch. */
 .content .card-logo-ssrl img { position:absolute; width:358.333%; max-width:none; left:-130%; top:-1541% }
@@ -285,10 +283,22 @@ strong,h2 { font-weight:600; color:var(--white) }
 .profile-links a { min-height:36px; color:var(--white); text-decoration:none }
 .profile-links a:hover { color:var(--accent-text); text-decoration:underline }
 .profile-links svg { color:var(--accent-text) }
-.entry-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 16px; color:var(--muted) }
-.entry-links :is(a,button) { min-height:36px; color:var(--card-accent); text-align:left; text-decoration:underline; text-underline-offset:4px }
-.entry-links :is(a,button):hover { color:var(--white) }
-.entry-links svg { width:1em; height:1em }
+.entry-project-links { margin:12px 0 6px }
+.entry-project-links > span { color:var(--card-accent) }
+.entry-external-links,.entry-link-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+.entry-external-links a,.entry-link-actions button {
+  color:var(--card-accent);
+  min-height:40px;
+  padding:6px 10px;
+  border:1px solid #414d69;
+  border-radius:6px;
+  background:#161b28;
+  text-decoration:none;
+  text-align:left;
+}
+.entry-link-actions button { border-color:#48494e; background:#191a1e }
+:is(.entry-external-links a,.entry-link-actions button):hover { color:var(--white); border-color:var(--card-accent); background:#222b40 }
+.entry-link-arrow { width:1em; height:1em; opacity:.82 }
 .entry-facts { margin:8px 0; display:grid; gap:8px }
 .entry-facts > div { display:grid; gap:3px }
 .entry-facts dt { color:var(--card-accent) }
@@ -394,8 +404,18 @@ h2 { font-size:clamp(21px,2vw,27px); margin-bottom:6px; line-height:1.35 }
 .contact-form :is(input,textarea):focus { border-color:var(--accent-text); box-shadow:0 0 0 1px var(--accent-text) }
 .contact-form button { grid-column:1 / -1; justify-self:start; min-height:40px; padding:6px 12px; border-radius:4px; background:var(--accent); color:var(--white) }
 .contact-form button:hover { background:#b3433a }
-.contact-form button:disabled { opacity:.65; cursor:wait }
-.contact-status:empty { position:absolute }
+.contact-form button:disabled { opacity:.72; cursor:wait }
+.contact-form button[data-state="submitted"] { background:#164731; opacity:1; cursor:default }
+.content .contact-direct { margin:-8px 0 18px; font-size:14px }
+.contact-direct a { display:inline; overflow-wrap:anywhere }
+.portfolio-card[data-theme="skills"] {
+  --card-accent:#afd9d0;
+  --card-gradient:linear-gradient(105deg,#183932,#142623 60%,#111);
+}
+.skills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr)); gap:12px }
+.skill-group { padding:14px; border:1px solid var(--line); border-radius:6px; background:#141415 }
+.skill-group h3 { margin:0 0 8px; color:var(--card-accent); font-size:14px }
+.skill-group .entry-technologies { color:var(--white); font-size:13px }
 .content img,.placeholder { display:block; width:100%; max-width:480px; margin:18px 0 }
 .placeholder { display:flex; align-items:center; justify-content:center; gap:12px; min-height:126px; border:1px dashed #555; font-size:14px }
 small { color:var(--muted); font-size:14px }

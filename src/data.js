@@ -20,39 +20,42 @@ export const links = {
 export const resumes = {
   main: { title: 'Main', url: links.Resume },
 }
-export const skills = []
+export const skills = [
+  { category: 'Languages', items: ['Java', 'Python', 'JavaScript', 'C'] },
+  { category: 'Web & APIs', items: ['React.js', 'FastAPI', 'Flask', 'REST APIs', 'WebSockets', 'JWT'] },
+  { category: 'Data & machine learning', items: ['TensorFlow', 'NumPy', 'pandas', 'Matplotlib', 'Jupyter Notebook', 'Data preprocessing', 'Data visualization'] },
+  { category: 'Databases & deployment', items: ['PostgreSQL', 'PostGIS', 'SQLAlchemy', 'Redis', 'RocksDB', 'AWS ECS', 'GitHub Actions'] },
+  { category: 'Embedded & ground systems', items: ['ESP32', 'Yamcs', 'GNU Radio', 'XTCE', 'CCSDS', 'TCP/UDP'] },
+]
 export const experience = [
   {
     id: 'rivet.txt',
     aliases: ['rivet'],
     organization: 'Rivet Labs LLC',
     role: 'Co-Founder & Lead Software Developer',
-    dates: 'May 2026 – Present',
-    location: 'Athens, GA',
     theme: 'rivet',
     logo: { file: 'rivet-labs-logo.png', alt: 'Rivet Labs logo' },
     description: `I co-founded Rivet Labs to build software for university paratransit services. We’re developing a platform designed to connect riders, drivers, and dispatchers and make transportation operations easier to manage.
 
-On the technical side, I’ve worked on the platform’s backend and system design, including a FastAPI/Python REST API and PostgreSQL with PostGIS for geospatial data. The platform also uses Mapbox for location services, WebSockets for live driver tracking, and Redis for asynchronous job queuing.
+On the technical side, I’ve worked on the platform’s backend and system design, including a FastAPI/Python REST API and PostgreSQL with PostGIS for geospatial data. The platform also uses the Mapbox API for location services, WebSockets for live driver tracking, and Redis for asynchronous job queuing.
 
 I’ve also worked with containerized deployment on AWS ECS. Building Rivet has given me experience thinking through the needs of multiple users while turning a problem in my community into a software product.`,
-    technologies: ['Python', 'FastAPI', 'PostgreSQL', 'PostGIS', 'Mapbox', 'WebSockets', 'Redis', 'AWS ECS'],
+    technologies: ['Python', 'FastAPI', 'PostgreSQL', 'PostGIS', 'Mapbox API', 'WebSockets', 'Redis', 'AWS ECS'],
     links: [
-      { label: 'Rivet Labs website', url: 'https://www.rivetlabsllc.com/' },
-      { label: 'Rivet Labs LinkedIn', url: 'https://www.linkedin.com/company/rivet-labs-llc/' },
+      { label: 'Rivet Labs website', url: 'https://www.rivetlabsllc.com/', icon: 'website' },
+      { label: 'Rivet Labs LinkedIn', url: 'https://www.linkedin.com/company/rivet-labs-llc/', icon: 'LinkedIn' },
     ],
   },
   {
     id: 'ssrl.txt',
     organization: 'NASA / UGA Small Satellite Research Lab',
-    role: 'Software Engineer Intern · COSMO Team',
+    role: 'Software Engineer Intern',
     dates: 'February 2026 – Present',
-    location: 'Athens, GA',
     theme: 'ssrl',
     logo: { file: 'cosmo-patch.png', alt: 'SSRL wordmark' },
     description: `At the UGA Small Satellite Research Lab, I work on software for COSMO, the team responsible for ground station operations. I’ve helped develop ORBIT, a centralized ground-control platform built around Yamcs that supports integrating and monitoring multiple satellite missions.
 
-My work includes designing Java interfaces between Yamcs, GNU Radio, and mission-specific software, as well as working with mission databases, packet preprocessing, data links, and telemetry storage. I also help coordinate technical requirements and integration plans across satellite teams.`,
+My work includes designing Java interfaces between Yamcs, GNU Radio, and mission-specific software, as well as working with mission databases, packet preprocessing, data links, and telemetry storage. I also help coordinate technical requirements and integration plans across satellite teams. For my first project, I built a mock CCSDS depacketizer to understand how packets are separated after downlink and how that fits into the ground station’s demodulation workflow.`,
     technologies: ['Java', 'Yamcs', 'GNU Radio', 'XTCE', 'TCP/UDP', 'RocksDB', 'GitHub Actions'],
     relatedProjects: ['orbit', 'mock_depacketizer'],
   },
@@ -128,7 +131,7 @@ I built a RESTful Flask backend that uses JWT authentication and bcrypt password
     details: `dormOS is a smart dorm automation project that brings custom hardware devices together in one app. Built around ESP32 microcontrollers, it aims to monitor room conditions and control features like lighting, blinds, and an AC unit.
 
 A planned dashboard will display device status, weather, and upcoming events. The project combines embedded programming, electronics, and full-stack development.`,
-    technologies: ['ESP32'],
+    technologies: ['ESP32', 'C', 'React.js'],
     linkNote: 'GitHub link coming soon.',
   },
 }

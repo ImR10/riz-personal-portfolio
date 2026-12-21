@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useId, useRef, useState } from 'react'
-import { ArrowUpRight, Image, Mail } from 'lucide-react'
+import { Component, lazy, Suspense, useId, useState } from 'react'
+import { ArrowUpRight, Globe, Image, Mail } from 'lucide-react'
 import { profile, links, skills, projects } from './data'
 import ProfilePicture from './ProfilePicture'
 
@@ -20,21 +20,11 @@ function SocialIcon({ label }) {
 }
 
 function CardLogo({ logo, theme }) {
-  const filterId = useId()
   const src = import.meta.env.BASE_URL + logo.file
-  if (theme === 'rivet') return <svg className="card-logo card-logo-rivet" viewBox="0 0 229 211"
-    role="img" aria-label={logo.alt}>
-    <defs>
-      <filter id={filterId} colorInterpolationFilters="sRGB">
-        <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2 -2 -2 0 5.8"/>
-      </filter>
-    </defs>
-    <image href={src} width="229" height="211" filter={`url(#${filterId})`}/>
-  </svg>
   return <span className={`card-logo card-logo-${theme}`}><img src={src} alt={logo.alt}/></span>
 }
 
-function PortfolioCard({ title, subtitle, metadata, illustration, logo, theme, description, children, footer }) {
+function PortfolioCard({ title, subtitle, metadata, illustration, logo, theme, headerLinks, linkNote, description, children, footer }) {
   const titleId = useId()
   return <article className="portfolio-card" data-theme={theme} aria-labelledby={titleId}>
     <div className="card-heading">
@@ -43,6 +33,14 @@ function PortfolioCard({ title, subtitle, metadata, illustration, logo, theme, d
         <h2 id={titleId}>{title}</h2>
         {subtitle && <div className="card-subtitle">{subtitle}</div>}
         {metadata && <div className="card-metadata">{metadata}</div>}
+        {headerLinks?.length > 0 && <div className="entry-external-links">
+          {headerLinks.map(({label, url, icon}) => <a key={url} href={url} target="_blank" rel="noreferrer">
+            {icon === 'website' && <Globe aria-hidden="true"/>}
+            {icon && icon !== 'website' && <SocialIcon label={icon}/>}
+            {label}<ArrowUpRight className="entry-link-arrow" aria-hidden="true"/>
+          </a>)}
+        </div>}
+        {linkNote && <small>{linkNote}</small>}
       </div>
       {logo && <CardLogo logo={logo} theme={theme}/>}
     </div>
@@ -67,9 +65,13 @@ function About() {
 }
 
 function Contact() {
-  const subject = useRef(null)
+  const [showEmail, setShowEmail] = useState(false)
   const [submission, setSubmission] = useState('idle')
   const sending = submission === 'sending' || submission === 'waiting'
+  const sendLabel = {
+    idle: 'Send', sending: 'Sending…', waiting: 'Confirming…', submitted: 'Sent',
+    failed: 'Send failed · Retry', timeout: 'Unconfirmed · Retry', activation: 'Activation needed',
+  }[submission]
 
   async function sendMessage(event) {
     event.preventDefault()
@@ -79,7 +81,7 @@ function Contact() {
     body.set('_url', window.location.origin + window.location.pathname)
     const request = new AbortController()
     setSubmission('sending')
-    const waitingNotice = window.setTimeout(() => setSubmission('waiting'), 8_000)
+    const waitingNotice = window.setTimeout(() => setSubmission('waiting'), 3_000)
     const timeout = window.setTimeout(() => request.abort(), 60_000)
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${links.Email}`, {
@@ -105,7 +107,8 @@ function Contact() {
 
   return <>
     <ul className="contact-cards" aria-label="Contact options">
-      <li><button type="button" className="contact-card" onClick={() => subject.current?.focus()}>
+      <li><button type="button" className="contact-card" aria-expanded={showEmail}
+        aria-controls="contact-direct" onClick={() => setShowEmail(!showEmail)}>
         <Mail aria-hidden="true"/> Email
       </button></li>
       {Object.keys(socialIcons).map(label => <li key={label}>{links[label] ?
@@ -113,20 +116,18 @@ function Contact() {
         <div className="contact-card contact-card-pending"><SocialIcon label={label}/>{label}<small>{missing}</small></div>}
       </li>)}
     </ul>
-    <form className="contact-form" aria-labelledby="contact-form-title" onSubmit={sendMessage}>
+    <p className="contact-direct" id="contact-direct" hidden={!showEmail}>
+      Email Rizwan directly at <a href={`mailto:${links.Email}`}>{links.Email}</a>.
+    </p>
+    <form className="contact-form" aria-labelledby="contact-form-title" onSubmit={sendMessage}
+      onInput={() => { if (!sending) setSubmission('idle') }}>
       <h3 id="contact-form-title">Message Rizwan</h3>
-      <label>Subject<input name="_subject" ref={subject} readOnly={sending} required/></label>
+      <label>Subject<input name="_subject" readOnly={sending} required/></label>
       <label>Your email<input name="email" type="email" autoComplete="email" readOnly={sending} required/></label>
       <label className="contact-message">Message<textarea name="message" rows={4} readOnly={sending} required/></label>
-      <button type="submit" disabled={sending}><Mail aria-hidden="true"/> {sending ? 'Sending…' : 'Send'}</button>
-      <p className="contact-status" role="status">
-        {submission === 'waiting' && 'Still waiting for the mail service to confirm your submission.'}
-        {submission === 'submitted' && 'Message submitted.'}
-        {submission === 'failed' && 'Couldn’t send your message. Try again.'}
-        {submission === 'timeout' && 'Delivery couldn’t be confirmed. Your message may still arrive.'}
-        {submission === 'activation' && 'The contact form is waiting for Rizwan to confirm the activation email.'}
-        {['failed', 'timeout', 'activation'].includes(submission) && <> You can email <a href={`mailto:${links.Email}`}>{links.Email}</a> directly.</>}
-      </p>
+      <button type="submit" aria-live="polite" data-state={submission} disabled={sending || submission === 'submitted'}>
+        <Mail aria-hidden="true"/> {sendLabel}
+      </button>
     </form>
   </>
 }
@@ -177,24 +178,31 @@ function EntryFacts({ role, technologies, skills, status }) {
 }
 
 export function ExperienceEntry({ entry, run }) {
+  const relatedProjects = (entry.relatedProjects ?? []).map(id => ({
+    title: projects[id].title,
+    path: `/projects/${projects[id].filename ?? id}`,
+  }))
   return <PortfolioCard title={entry.organization} subtitle={entry.role}
     metadata={entry.theme === 'kpmg' ? <>{entry.dates}<br/>{entry.location}</> :
       [entry.dates, entry.location].filter(Boolean).join(' · ')}
-    logo={entry.logo} theme={entry.theme} description={entry.description}
+    logo={entry.logo} theme={entry.theme} description={entry.description} headerLinks={entry.links}
     footer={<>
       {(entry.technologies?.length > 0 || entry.skills?.length > 0 || entry.status) &&
         <EntryFacts technologies={entry.technologies} skills={entry.skills} status={entry.status}/>}
-      {entry.relatedProjects?.length > 0 && <div className="entry-links">
+      {relatedProjects.length > 0 && <div className="entry-project-links">
         <span>Related projects</span>
-        {entry.relatedProjects.map(id => <button key={id} type="button"
-          onClick={() => run(`/projects/${projects[id].filename ?? id}`)}>
-          View {projects[id].title} project <ArrowUpRight aria-hidden="true"/>
-        </button>)}
+        <div className="entry-link-actions">
+          {relatedProjects.map(({title, path}) => <button key={path} type="button" onClick={() => run(path)}>
+            View {title} project <ArrowUpRight className="entry-link-arrow" aria-hidden="true"/>
+          </button>)}
+        </div>
       </div>}
-      {entry.links?.length > 0 && <div className="entry-links">
-        {entry.links.map(link => <Link key={link.url} {...link}/>)}
-      </div>}
-    </>}/>
+    </>}>
+    {relatedProjects.length > 0 && <p>Want to see how I built these projects? Use the links below, or type{' '}
+      {relatedProjects.map(({path}, index) => <span key={path}>
+        {index > 0 && ' or '}<code>cd {path}</code>
+      </span>)}{' '}at the prompt and press Enter.</p>}
+  </PortfolioCard>
 }
 
 export function Content({ id }) {
@@ -203,25 +211,32 @@ export function Content({ id }) {
   if (id === 'whoami') body = <About/>
   else if (project?.subtitle) body = <PortfolioCard title={project.title} subtitle={project.subtitle}
     logo={project.logo} theme={project.theme} description={project.details}
-    footer={(project.role || project.technologies?.length > 0 || project.url || project.linkNote) && <>
-      {(project.role || project.technologies?.length > 0) && <EntryFacts role={project.role} technologies={project.technologies}/>}
-      {project.url && <Link label={project.linkLabel ?? 'Project link'} url={project.url}/>}
-      {project.linkNote && <small>{project.linkNote}</small>}
-    </>}>
+    headerLinks={project.url ? [{label:project.linkLabel ?? 'Project link', url:project.url,
+      icon:project.linkLabel === 'GitHub' ? 'GitHub' : 'website'}] : undefined}
+    linkNote={!project.url && project.linkNote}
+    footer={(project.role || project.technologies?.length > 0) && <EntryFacts role={project.role} technologies={project.technologies}/>}>
     {project.image && <img src={project.image} alt={project.alt}/>}
   </PortfolioCard>
   else if (project) body = <>
     <h2>{project.title}</h2>
+    {project.url && <Link label={project.linkLabel ?? 'Project link'} url={project.url}/>}
     {project.summary && <p>{project.summary}</p>}
     {project.image ? <img src={project.image} alt={project.alt}/> :
       <div className="placeholder"><Image/> Screenshot placeholder</div>}
     <p>{project.details || 'Project details — ' + missing}</p>
-    <Link label="Project link" url={project.url}/>
   </>
   else if (id === 'contact') body = <Contact/>
-  else if (id === 'skills') body = skills.join(' · ') || missing
+  else if (id === 'skills') body = <PortfolioCard title="Skills" theme="skills"
+    subtitle="Languages, tools, and technologies I’ve used">
+    <div className="skills-grid">
+      {skills.map(({category, items}) => <section className="skill-group" key={category}>
+        <h3>{category}</h3>
+        <ul className="entry-technologies">{items.map(item => <li key={item}>{item}</li>)}</ul>
+      </section>)}
+    </div>
+  </PortfolioCard>
   return <div className="content">
-    {sections[id] && id !== 'whoami' && <h2>{sections[id]}</h2>}
+    {sections[id] && id !== 'whoami' && id !== 'skills' && <h2>{sections[id]}</h2>}
     {body}
   </div>
 }

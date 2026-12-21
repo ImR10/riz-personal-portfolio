@@ -128,8 +128,12 @@ function Shell({ showWelcome }) {
   const directory = directories[path[0]]
   const file = path.length === 2 ? directory.files[path[1]] : null
   const selectionLabel = !page && directory?.selectionLabel
+  const listedFiles = selectionLabel && history.slice(Math.max(transcriptStart, screen.commandIndex))
+    .some(entry => entry.listing?.length > 0)
+  const canOpenFile = listedFiles || screen?.returnedToDirectory
+  const directoryHint = canOpenFile ? 'Enter a filename to open it.' : 'Use ls to list files.'
   const placeholder = selectionLabel
-    ? `Type ls (or -ls) to list files, or enter a filename`
+    ? (canOpenFile ? 'Enter a filename to open it, or press Enter or type cd .. to go back.' : directoryHint)
     : page ? 'Press Enter or cd .. to go back' : 'Type a command and press Enter'
   const viewport = useRef(null)
   const commandArea = useRef(null)
@@ -210,7 +214,9 @@ function Shell({ showWelcome }) {
       setScreen({ ...destination, reveal: screen?.reveal })
       return
     }
-    const nextScreen = { ...destination, reveal: true }
+    const returnedToDirectory = Boolean(page && !destination.program && destination.path.length === 1 &&
+      destination.path[0] === workingDirectory[0])
+    const nextScreen = { ...destination, reveal: true, returnedToDirectory }
     if (matchMedia(motionPreference).matches) setScreen(nextScreen)
     else setPending(nextScreen)
   }
@@ -238,7 +244,7 @@ function Shell({ showWelcome }) {
       else destination = { path: next }
     } else if (programs.includes(cmd)) {
       destination = { path, program: cmd }
-    } else if (cmd === 'ls' || cmd === '-ls') {
+    } else if (cmd === 'ls') {
       listing = listDirectory(workingDirectory)
     } else if (!terminalCommands.includes(cmd)) {
       const rootDirectory = resolvePath(cmd, homePath)
@@ -407,7 +413,7 @@ function Shell({ showWelcome }) {
             }} onBlur={() => setCompletionOptions(null)} onKeyDown={handleCommandKey}
               autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="enter"
               aria-label="Terminal command"
-              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ` Type ls or -ls to list files, or type the name of ${selectionLabel} to open it.` : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
+              aria-description={`Current directory ${displayPath(workingDirectory)}.${selectionLabel ? ' ' + directoryHint : ''}${page || path.length ? ' Press Enter on an empty line or type cd .. to go back.' : ''}`}
               placeholder={placeholder}/>
             {selectionLabel && <span className="directory-input-hint" aria-hidden="true">{placeholder}</span>}
           </form>
