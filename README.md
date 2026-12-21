@@ -15,7 +15,11 @@ Open the local URL Vite prints. In PowerShell, use `npm.cmd` if script execution
 
 Press **N** for Terminal or **Y** for IDE. Escape or Enter skips the intro. The title bar path replays the welcome screen. Sound starts muted. The footer switches modes while preserving terminal history.
 
-Try `help`, `whoami`, `projects`, `open rivet`, `open orbit`, `experience`, `skills`, `contact`, `resume`, `ide` and `clear`. Up and Down recall commands.
+Enter `help` to print the available commands. Try `whoami`, `projects`, `open rivet`, `open orbit`, `experience`, `skills`, `contact`, `resume`, `ide` and `clear`. Portfolio commands open their own screens, and you can run another command from any of them. Press Enter on an empty command line or press Escape to return to the main prompt and see your command transcript. Use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
+
+The `projects` command opens the project directory. Type a name such as `rivet`, `ssrl`, `nutrislice` or `dormOS` to open it. The `open` prefix and full project titles work too.
+
+Press Tab to complete a partial command or project name. If more than one command matches, Tab fills in the shared prefix or shows the matches. Pressing Tab again after the matches are visible moves focus to the next control.
 
 ## Edit the content
 
@@ -25,9 +29,9 @@ Edit [src/data.js](src/data.js) for both modes. Empty fields display placeholder
 - **links** takes a plain email address, full GitHub and LinkedIn URLs, and a resume URL. Put a PDF at `public/resume.pdf` and set `Resume` to `'./resume.pdf'` to host it here.
 - **skills** takes an array of strings.
 - **experience** takes an array of objects with `role`, `organization`, `dates` and `description` strings.
-- **projects** uses lowercase keys for the open command. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
+- **projects** uses lowercase keys and optional `aliases` for Terminal commands. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
 
-Everything in the data file and public folder is public after deployment. Use only information you want to share. The custom lettering lives in `src/Welcome.jsx`, the illustration in `public/computer.svg` and the color variables in `src/styles.css`.
+Everything in the data file and public folder is public after deployment. Use only information you want to share. The custom lettering lives in `src/Welcome.jsx`, the welcome logo in `public/rizwan-logo-pixel.png` and the color variables in `src/styles.css`.
 
 ## Build and check
 

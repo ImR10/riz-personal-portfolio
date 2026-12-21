@@ -39,11 +39,11 @@ export function Content({ id, select }) {
   </>
   else if (id === 'projects') body = projectList.map(([key, item]) =>
     <button key={key} className="project" onClick={() => select(key)}>
-      <span><strong>{item.title}</strong><br/>{item.summary}</span><ChevronRight/>
+      <span><strong>{item.title}</strong><br/>{item.summary || 'Project summary — ' + missing}</span><ChevronRight/>
     </button>)
   else if (project) body = <>
     <h2>{project.title}</h2>
-    <p>{project.summary}</p>
+    {project.summary && <p>{project.summary}</p>}
     {project.image ? <img src={project.image} alt={project.alt}/> :
       <div className="placeholder"><Image/> Screenshot placeholder</div>}
     <p>{project.details || 'Project details — ' + missing}</p>
