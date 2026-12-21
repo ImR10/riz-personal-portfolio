@@ -5,6 +5,7 @@ import Welcome from './Welcome'
 import { Content, ExperienceEntry, ResumeFile, sections } from './Content'
 import { blockText } from './pixelLetters'
 import { completionCandidates, directories, directoryCommandTarget, displayPath, findNamedFile, helpEntries, listDirectory, normalizeCommand, programs, resolvePath, suggestCommand, terminalCommands } from './terminalPaths'
+import { inject } from '@vercel/analytics'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './styles.css'
@@ -472,4 +473,5 @@ function App() {
   </div>
 }
 
+inject()
 createRoot(document.getElementById('root')).render(<App/>)
