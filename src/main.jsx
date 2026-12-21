@@ -1,43 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Terminal, PanelsTopLeft, Maximize, Minimize, GitBranch, Volume2, VolumeX, FileCode2, Eye, FolderOpen } from 'lucide-react'
+import { Terminal, Maximize, Minimize, GitBranch, Volume2, VolumeX } from 'lucide-react'
 import Welcome from './Welcome'
-import { Content, ExperienceEntry, ResumeFile, sections, projectList, summary } from './Content'
+import { Content, ExperienceEntry, ResumeFile, sections } from './Content'
 import { blockText } from './pixelLetters'
 import { completionCandidates, directories, displayPath, findNamedFile, listDirectory, normalizeCommand, programs, resolvePath, terminalCommands } from './terminalPaths'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './styles.css'
-
-function Editor({ id, select }) {
-  const [panel, setPanel] = useState('preview')
-  const code = 'export const ' + id + ' = ' + JSON.stringify(summary(id), null, 2)
-  return <main className={'ide ' + panel}>
-    <nav aria-label="Portfolio sections">
-      <div className="label"><FolderOpen/> Explorer</div>
-      {Object.entries(sections).map(([key, title]) =>
-        <div key={key}>
-          <button aria-current={id === key} onClick={() => select(key)}>{title}</button>
-          {key === 'projects' && projectList.map(([slug, project]) =>
-            <button className="sub" aria-current={id === slug} key={slug} onClick={() => select(slug)}>{project.title}</button>)}
-        </div>)}
-    </nav>
-    <div className="panels">
-      <button aria-pressed={panel === 'code'} onClick={() => setPanel('code')}>Code</button>
-      <button aria-pressed={panel === 'preview'} onClick={() => setPanel('preview')}>Preview</button>
-    </div>
-    <section className="code">
-      <div className="label"><FileCode2/> {id}.js</div>
-      <ol key={id}>{code.split('\n').map((line, i) =>
-        <li key={i}>{line.split(/("(?:[^"\\]|\\.)*"|export const)/).map((part, j) =>
-          <span key={j} className={part === 'export const' ? 'accent' : part.startsWith('"') ? 'string' : ''}>{part}</span>)}</li>)}</ol>
-    </section>
-    <section className="previewPane" aria-live="polite">
-      <div className="label"><Eye/> Preview</div>
-      <Content key={id} id={id} select={select}/>
-    </section>
-  </main>
-}
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
 const homePath = []
@@ -132,7 +102,7 @@ function TerminalFile({ path }) {
   </div>
 }
 
-function Shell({ enter, select, active }) {
+function Shell() {
   const [history, setHistory] = useState([])
   const [index, setIndex] = useState(0)
   const [value, setValue] = useState('')
@@ -153,19 +123,18 @@ function Shell({ enter, select, active }) {
   const draft = useRef('')
 
   useEffect(() => {
-    if (!active) return
     if (matchMedia('(pointer:fine)').matches) input.current?.focus()
     else if (page && document.activeElement !== input.current) screenFocus.current?.focus()
-  }, [active, page])
+  }, [page])
 
   useEffect(() => {
-    if (!active || page || !intro) return
+    if (page || !intro) return
     const timer = setTimeout(() => setIntro(false), 1300)
     return () => clearTimeout(timer)
-  }, [active, intro, page, welcomeReplayAt])
+  }, [intro, page, welcomeReplayAt])
 
   useEffect(() => {
-    if (!active || !pending) return
+    if (!pending) return
     const preference = matchMedia(motionPreference)
     function finishIfReduced() {
       if (!preference.matches) return
@@ -175,13 +144,7 @@ function Shell({ enter, select, active }) {
     finishIfReduced()
     preference.addEventListener('change', finishIfReduced)
     return () => preference.removeEventListener('change', finishIfReduced)
-  }, [active, pending])
-
-  useEffect(() => {
-    if (!page) return
-    const id = page.program ?? file?.projectId ?? directory?.sectionId ?? page.path[0]
-    if (id) select(id)
-  }, [page, file, directory, select])
+  }, [pending])
 
   useEffect(() => {
     const result = screenFocus.current
@@ -246,10 +209,6 @@ function Shell({ enter, select, active }) {
     if (cmd === 'clear') {
       setTranscriptStart(history.length + 1)
       input.current?.focus()
-      return
-    }
-    if (cmd === 'switch') {
-      enter('ide')
       return
     }
     if (destination) {
@@ -323,7 +282,7 @@ function Shell({ enter, select, active }) {
   }
 
   return <main className="shell"
-    hidden={!active} aria-busy={Boolean(pending)}
+    aria-busy={Boolean(pending)}
     onClick={event => {
       if (event.target.closest('a, button, input, textarea, select, [contenteditable]')) return
       if (window.getSelection()?.isCollapsed === false) return
@@ -339,7 +298,7 @@ function Shell({ enter, select, active }) {
       backToPrompt()
     }
   }}>
-    {active && <><div className={'terminal-frame' + (pending ? ' leaving' : screen?.reveal ? ' arriving' : '')}
+    <div className={'terminal-frame' + (pending ? ' leaving' : screen?.reveal ? ' arriving' : '')}
       onAnimationEnd={event => {
         if (event.target !== event.currentTarget || event.animationName !== 'terminal-cover' || !pending) return
         setScreen(pending)
@@ -391,7 +350,7 @@ function Shell({ enter, select, active }) {
       {!page && path.length > 0 && <p className="terminal-navigation-hint" id="terminal-navigation-hint">
         Press Enter on an empty line to go back, or type a folder name to list its files.
       </p>}
-    </div></>}
+    </div>
   </main>
 }
 
@@ -411,10 +370,8 @@ function beep() {
 
 function App() {
   const [mode, enter] = useState('welcome')
-  const [id, select] = useState('whoami')
   const [sound, setSound] = useState(false)
   const [large, expand] = useState(false)
-  const ide = mode === 'ide'
   return <div className={'window ' + (large ? 'large' : '')} onClick={e => {
     if (sound && e.target.closest('button')) beep()
   }}>
@@ -428,15 +385,10 @@ function App() {
       </div>
     </header>
     <div className="screen">
-      {mode === 'welcome' && <Welcome enter={enter}/>}
-      {mode !== 'welcome' && <Shell active={!ide} enter={enter} select={select}/>}
-      {ide && <Editor id={id} select={select}/>}
+      {mode === 'welcome' ? <Welcome enter={enter}/> : <Shell/>}
       <div className="sweep" key={mode}/>
     </div>
     <footer>
-      {mode !== 'welcome' && <button className="switch" tabIndex={ide ? 0 : -1} onClick={() => enter(ide ? 'terminal' : 'ide')}>
-        {ide ? <Terminal/> : <PanelsTopLeft/>} Switch to {ide ? 'Terminal' : 'IDE'}
-      </button>}
       <span className="branch"><GitBranch/> main</span>
     </footer>
   </div>

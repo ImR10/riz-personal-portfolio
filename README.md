@@ -1,6 +1,6 @@
 # Rizwan’s portfolio
 
-A static React and Vite site with a simulated terminal and a split IDE view. Both read the same data. Commands run entirely in the browser. There is no shell access, account, database or API key.
+A static React and Vite portfolio with a simulated terminal. Commands run entirely in the browser.
 
 ## Run locally
 
@@ -13,9 +13,9 @@ npm run dev
 
 Open the local URL Vite prints. In PowerShell, use `npm.cmd` if script execution is disabled.
 
-Press **N** for Terminal or **Y** for IDE. Escape or Enter skips the intro. The title bar path replays the welcome screen. Sound starts muted. The footer switches modes while preserving terminal history.
+Press **Enter** or select **Enter Terminal** on the welcome screen. Escape skips its intro animation. Selecting the title bar path returns to the welcome screen. Sound starts muted.
 
-Enter `help` to print the available commands and top-level directories, or `ls` to list the current directory. Folder names end in `/`. Use `cd projects`, `cd experiences` and `cd resume` to change the path shown in the prompt. Inside Projects, enter a name such as `rivet`, `orbit`, `nutrislice` or `dormOS`. Inside Resume, enter `swe`. Use `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to `~/rizwan/portfolio` and `switch` to enter IDE mode.
+Enter `help` to print the available commands and top-level directories, or `ls` to list the current directory. Folder names end in `/`. Use `cd projects`, `cd experiences` and `cd resume` to change the path shown in the prompt. Inside Projects, enter a name such as `rivet`, `orbit`, `nutrislice` or `dormOS`. Inside Resume, enter `swe`. Use `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` or click `~/rizwan/portfolio` in the prompt to return home.
 
 Enter a folder name by itself to list its contents without changing directories. You can then enter a file name such as `rivet` or `swe` directly.
 
@@ -25,7 +25,7 @@ Press Tab to complete a partial command, directory or project name. After comple
 
 ## Edit the content
 
-Edit [src/data.js](src/data.js) for both modes. Empty fields display placeholders or omit optional copy.
+Edit [src/data.js](src/data.js) to update the portfolio. Empty fields display placeholders or omit optional copy.
 
 - **profile** holds your name, school, studies and optional bio.
 - **links** takes a plain email address, full GitHub and LinkedIn URLs, and a resume URL. Put a PDF at `public/resume.pdf` and set `Resume` to `'./resume.pdf'` to host it here.
@@ -62,6 +62,6 @@ npm.cmd test
 1. Fill in the missing content, rebuild and check the project, contact and resume links.
 2. Upload the contents of `dist/` to a static host so `index.html` sits at the site root. For drag-and-drop hosting, select the entire `dist` folder.
 3. For Git-based hosting, connect your repository, use `npm run build` as the build command and `dist` as the publish directory. Use the same Node version as local development.
-4. Open the published URL on desktop and mobile. Check both modes and verify that the PDF and images load.
+4. Open the published URL on desktop and mobile. Try the Terminal commands and verify that the PDF and images load.
 
 The build uses relative asset paths for hosting under a subdirectory. No server routes or redirect rules are required.

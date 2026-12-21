@@ -8,7 +8,6 @@ export const directories = {
   experiences: {
     title: 'Experience',
     aliases: ['experience'],
-    sectionId: 'experience',
     files: Object.fromEntries(experience.map((entry, index) =>
       [entry.id ?? 'role-' + (index + 1), { title: entry.role, entry }]
     )),
@@ -25,7 +24,7 @@ export const directories = {
 }
 
 export const programs = ['whoami', 'skills', 'contact']
-export const terminalCommands = ['help', 'welcome', ...programs, 'cd', 'ls', 'clear', 'switch']
+export const terminalCommands = ['help', 'welcome', ...programs, 'cd', 'ls', 'clear']
 
 function children(path) {
   if (path.length === 0) return directories

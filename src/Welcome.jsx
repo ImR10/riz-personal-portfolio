@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Terminal, PanelsTopLeft } from 'lucide-react'
+import { Terminal } from 'lucide-react'
 import { pixelPath } from './pixelLetters'
 import ProfilePicture from './ProfilePicture'
 
@@ -21,12 +21,11 @@ export default function Welcome({ enter }) {
   useEffect(() => {
     function choose(event) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.repeat) return
-      const key = event.key.toLowerCase()
-      if (key === 'y' || key === 'n') {
+      if (event.key === 'Enter' && !event.target.closest?.('button, a')) {
         event.preventDefault()
-        enter(key === 'y' ? 'ide' : 'terminal')
+        enter('terminal')
       }
-      if (key === 'escape' || key === 'enter') setDone(true)
+      if (event.key === 'Escape') setDone(true)
     }
     window.addEventListener('keydown', choose)
     const timer = setTimeout(() => setDone(true), 1100)
@@ -47,11 +46,8 @@ export default function Welcome({ enter }) {
       <ProfilePicture className="hero-logo"/>
     </div>
     <div className="decision">
-      <p>You’re in <strong>Terminal mode</strong>. Switch to <strong>IDE mode</strong> for a more visual experience.</p>
-      <div className="question"><b className="accent">$</b> Switch to IDE mode? <span className="accent">[y/n]</span> <i/></div>
       <div className="actions">
-        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Stay in Terminal</button>
-        <button onClick={() => enter('ide')}><PanelsTopLeft/> Switch to IDE</button>
+        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Enter Terminal <span className="enter-key" aria-hidden="true">↵</span></button>
       </div>
     </div>
   </main>

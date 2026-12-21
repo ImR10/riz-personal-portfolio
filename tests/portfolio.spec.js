@@ -11,7 +11,7 @@ test('terminal commands, history, clear and section continuity', async ({ page }
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
   await page.getByRole('heading').waitFor()
-  await page.keyboard.press('n')
+  await page.keyboard.press('Enter')
   const input = page.getByRole('textbox')
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('')
@@ -27,6 +27,7 @@ test('terminal commands, history, clear and section continuity', async ({ page }
   await input.press('Enter')
   await expect(output.getByRole('list', {name:'Available commands'})).toContainText('whoami')
   await expect(output.getByRole('list', {name:'Available commands'})).toContainText('welcome')
+  await expect(output.getByRole('list', {name:'Available commands'})).not.toContainText('switch')
   await expect(output.getByRole('button')).toHaveCount(0)
   const terminalPage = page.locator('.terminal-page')
   await input.fill('whoami')
@@ -55,12 +56,7 @@ test('terminal commands, history, clear and section continuity', async ({ page }
   await input.fill('orbit')
   await input.press('Enter')
   await expect(terminalPage).toContainText('Ground station')
-  await input.fill('switch')
-  await input.press('Enter')
-  await expect(page.locator('ol')).toContainText('ORBIT')
-  await expect(page.getByRole('heading')).toContainText('ORBIT')
-  await page.getByText('Switch to Terminal').click()
-  await expect(terminalPage).toContainText('Ground station')
+  await expect(page.getByRole('button', {name:'Switch to IDE'})).toHaveCount(0)
   await input.fill('Bad Command')
   await input.press('Enter')
   const inlineError = ".prompt + .transcript-error"
@@ -89,7 +85,7 @@ test('terminal commands, history, clear and section continuity', async ({ page }
   await expect(input).toHaveValue('clear')
 })
 
-test('mobile preview, code, reduced motion and welcome buttons', async ({ page }) => {
+test('mobile welcome, project details and reduced motion', async ({ page }) => {
   await page.setViewportSize({width:320,height:640})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
@@ -101,16 +97,7 @@ test('mobile preview, code, reduced motion and welcome buttons', async ({ page }
   const fits = async () => expect(await page.evaluate(() =>
     document.documentElement.scrollWidth <= innerWidth && document.querySelector('main:not([hidden])').scrollWidth <= innerWidth)).toBe(true)
   await fits()
-  await page.getByRole('button', {name:'Switch to IDE'}).click()
-  await page.getByText('Rivet', {exact:true}).click()
-  await expect(page.getByRole('heading')).toHaveText('Rivet')
-  await fits()
-  await page.getByRole('button',{name:'Code'}).click()
-  await expect(page.locator('ol')).toBeVisible()
-  await expect(page.locator('ol')).toContainText('paratransit')
-  await page.getByRole('button',{name:'Preview'}).click()
-  await page.getByLabel('Return to welcome screen').click()
-  await page.getByText('Stay in Terminal').click()
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
   await expect(page.getByRole('textbox')).toBeVisible()
   await expect(page.locator('.welcome-command')).toHaveCSS('animation-name', 'none')
   await fits()
@@ -126,6 +113,12 @@ test('mobile preview, code, reduced motion and welcome buttons', async ({ page }
   await expect(page.getByRole('textbox')).toBeVisible()
   await expect(page.locator('.command-sweep')).toBeHidden()
   await fits()
+  await input.fill('rivet')
+  await input.press('Enter')
+  await expect(page.getByRole('heading', {name:'Rivet'})).toBeVisible()
+  await fits()
+  await page.getByLabel('Return to welcome screen').click()
+  await expect(page.getByRole('button', {name:'Enter Terminal'})).toBeVisible()
 })
 
 test('welcome keyboard shortcuts', async ({ page }) => {
@@ -139,14 +132,14 @@ test('welcome keyboard shortcuts', async ({ page }) => {
   await expect(page.getByRole('button', {name:'Skip'})).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('.boot')).toHaveCount(0)
-  await page.keyboard.press('y')
-  await expect(page.getByRole('navigation')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('textbox', {name:'Terminal command'})).toBeFocused()
 })
 
 test('Tab completes commands and project names without trapping focus', async ({ page }) => {
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
-  await page.getByText('Stay in Terminal').click()
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
   const input = page.getByRole('textbox')
   await input.fill('pro')
   await input.press('Tab')
@@ -160,7 +153,7 @@ test('Tab completes commands and project names without trapping focus', async ({
   await input.press('Tab')
   await expect(matches.locator('.directory-name')).toHaveText(['experiences/', 'projects/', 'resume/'])
   await input.press('Tab')
-  await expect(page.getByRole('button', {name:'Switch to IDE'})).not.toBeFocused()
+  await expect(input).not.toBeFocused()
   await page.locator('.terminal-home').click({position:{x:6,y:6}})
   await expect(input).toBeFocused()
   await input.fill('cd proj/')
@@ -190,7 +183,7 @@ test('Tab completes commands and project names without trapping focus', async ({
 test('the terminal navigates directories and files with cd and Enter', async ({ page }) => {
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
-  await page.getByText('Stay in Terminal').click()
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
   const input = page.getByRole('textbox')
   const run = async command => {
     await input.fill(command)
@@ -262,7 +255,7 @@ test('the terminal navigates directories and files with cd and Enter', async ({ 
 
 test('the scan line reveals command results and covers them on return', async ({ page }) => {
   await page.goto('/')
-  await page.getByText('Stay in Terminal').click()
+  await page.getByRole('button', {name:'Enter Terminal'}).click()
   await expect(page.locator('.welcome-command')).toHaveText('welcome')
   await expect(page.locator('.welcome-command')).toHaveCSS('animation-name', 'typing')
   const input = page.getByRole('textbox')
