@@ -47,7 +47,7 @@ export default function Welcome({ enter }) {
     </div>
     <div className="decision">
       <div className="actions">
-        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Enter Terminal <span className="enter-key" aria-hidden="true">↵</span></button>
+        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Enter Terminal</button>
       </div>
     </div>
   </main>

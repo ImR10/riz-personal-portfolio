@@ -91,7 +91,6 @@ strong,h2 { font-weight:600; color:var(--white) }
 .actions button:hover,.choices button:hover { border-color:var(--accent) }
 .actions .primary { background:var(--accent); color:var(--white); border-color:var(--accent) }
 .actions .primary:hover { background:color-mix(in srgb,var(--accent) 80%,var(--accent-text)) }
-.enter-key { margin-left:8px }
 [hidden] { display:none!important }
 .shell { height:clamp(520px,74dvh,780px); min-width:0 }
 .large .shell { height:calc(100dvh - 106px) }
