@@ -101,13 +101,13 @@ function TerminalHome({ playingWelcome, history, transcriptStart, showBanner }) 
   </div>
 }
 
-function TerminalFile({ path }) {
+function TerminalFile({ path, run }) {
   const [directory, id] = path
   const file = directories[directory].files[id]
   if (directory === 'projects') return <Content id={file.projectId}/>
   return <div className="content">
     {directory === 'resume' ? <ResumeFile file={file}/> :
-      <><h2>{file.title}</h2><ExperienceEntry entry={file.entry}/></>}
+      <ExperienceEntry entry={file.entry} run={run}/>}
   </div>
 }
 
@@ -282,7 +282,7 @@ function Shell({ showWelcome }) {
 
   function completeCommand(event) {
     const field = event.currentTarget
-    if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing ||
+    if (event.nativeEvent.isComposing ||
         field.selectionStart !== value.length || field.selectionEnd !== value.length || pending) return
 
     const query = completionQuery
@@ -297,11 +297,9 @@ function Shell({ showWelcome }) {
     while (!matches.every(cmd => cmd.startsWith(prefix))) prefix = prefix.slice(0, -1)
     const completion = partialWithSlash ? prefix + '/' : prefix
     if (matches.length && completion !== value) {
-      event.preventDefault()
       setValue(completion)
       setCompletionOptions(null)
     } else if (directoryPath && directoryPath.length < 2 && !completionOptions) {
-      event.preventDefault()
       const entries = listDirectory(directoryPath)
       if (entries.length === 1 && !entries[0].directory) {
         const directoryPrefix = target.endsWith('/') ? target : target + '/'
@@ -310,7 +308,6 @@ function Shell({ showWelcome }) {
         setCompletionOptions(entries)
       }
     } else if (matches.length > 1 && !completionOptions) {
-      event.preventDefault()
       setCompletionOptions(matches.map(cmd => {
         const cdTarget = directoryCommandTarget(cmd)
         const name = cdTarget ?? cmd
@@ -321,7 +318,10 @@ function Shell({ showWelcome }) {
 
   function handleCommandKey(event) {
     if (event.key === 'Tab') {
-      completeCommand(event)
+      if (!event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        event.preventDefault()
+        completeCommand(event)
+      }
       return
     }
     if (event.key === 'Enter' && event.repeat) event.preventDefault()
@@ -356,7 +356,7 @@ function Shell({ showWelcome }) {
     aria-busy={Boolean(pending)}
     onClick={event => {
       if (animatingWelcome) return
-      if (event.target.closest('a, button, input, textarea, select, [contenteditable], .resume-preview')) return
+      if (event.target.closest('a, button, input, textarea, select, [contenteditable], .resume-preview, .contact-form')) return
       if (window.getSelection()?.isCollapsed === false) return
       input.current?.focus({preventScroll: true})
       scrollToPrompt()
@@ -388,7 +388,7 @@ function Shell({ showWelcome }) {
         {page ?
           <section className="terminal-page" key={page.program ?? displayPath(path)} ref={screenFocus} tabIndex={-1}
             aria-label={sections[page.program] ?? file?.title ?? directory?.title}>
-            {page.program ? <Content id={page.program} select={run}/> : <TerminalFile path={path}/>}
+            {page.program ? <Content id={page.program}/> : <TerminalFile path={path} run={run}/>}
             <Transcript history={history} start={Math.max(transcriptStart, page.commandIndex + 1)}
               playingWelcome={playingWelcome} label="Program output"/>
           </section>

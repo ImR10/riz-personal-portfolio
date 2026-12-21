@@ -6,42 +6,99 @@ export const profile = {
 
 Over the past few years, I’ve had the opportunity to build software that addresses real problems in my community. At the UGA Small Satellite Research Lab, I helped develop a centralized ground station platform for coordinating and monitoring satellite systems. I also co-founded Rivet, a paratransit startup focused on helping universities manage transportation for students and staff with disabilities or injuries.
 
-These experiences have shown me how meaningful software can improve people’s daily lives. I’m excited to keep building with that same purpose and make an impact at a larger scale. I’m open to new opportunities, so feel free to reach out through any of the links below!`,
+These experiences have shown me how meaningful software can improve people’s daily lives. I’m excited to keep building with that same purpose and make an impact at a larger scale. I’m open to new opportunities and would love to hear from you. Use any of the links below, or type ‘contact’ at the prompt and press Enter to send me a message.`,
 }
 
 // Empty values display as placeholders. Use full URLs or ./filename for public files.
 export const links = {
-  Email: '',
+  Email: 'imrizwanhoque@gmail.com',
   GitHub: 'https://github.com/ImR10',
   LinkedIn: 'https://www.linkedin.com/in/syed--hoque/',
-  X: '',
   TikTok: 'https://www.tiktok.com/@rizzy_codes_stuff',
   Resume: './syed_hoque_CS_resume.pdf',
 }
-export const linkPlaceholders = { X: 'Coming soon' }
 export const resumes = {
   main: { title: 'Main', url: links.Resume },
 }
 export const skills = []
-export const experience = [] // Each entry has role, organization, dates, description and an optional id.
+export const experience = [
+  {
+    id: 'rivet.txt',
+    aliases: ['rivet'],
+    organization: 'Rivet Labs LLC',
+    role: 'Co-Founder & Lead Software Developer',
+    dates: 'May 2026 – Present',
+    location: 'Athens, GA',
+    theme: 'rivet',
+    logo: { file: 'rivet-labs-logo.png', alt: 'Rivet Labs logo' },
+    description: `I co-founded Rivet Labs to build software for university paratransit services. We’re developing a platform designed to connect riders, drivers, and dispatchers and make transportation operations easier to manage.
+
+On the technical side, I’ve worked on the platform’s backend and system design, including a FastAPI/Python REST API and PostgreSQL with PostGIS for geospatial data. The platform also uses Mapbox for location services, WebSockets for live driver tracking, and Redis for asynchronous job queuing.
+
+I’ve also worked with containerized deployment on AWS ECS. Building Rivet has given me experience thinking through the needs of multiple users while turning a problem in my community into a software product.`,
+    technologies: ['Python', 'FastAPI', 'PostgreSQL', 'PostGIS', 'Mapbox', 'WebSockets', 'Redis', 'AWS ECS'],
+    links: [
+      { label: 'Rivet Labs website', url: 'https://www.rivetlabsllc.com/' },
+      { label: 'Rivet Labs LinkedIn', url: 'https://www.linkedin.com/company/rivet-labs-llc/' },
+    ],
+  },
+  {
+    id: 'ssrl.txt',
+    organization: 'NASA / UGA Small Satellite Research Lab',
+    role: 'Software Engineer Intern · COSMO Team',
+    dates: 'February 2026 – Present',
+    location: 'Athens, GA',
+    theme: 'ssrl',
+    logo: { file: 'cosmo-patch.png', alt: 'SSRL wordmark' },
+    description: `At the UGA Small Satellite Research Lab, I work on software for COSMO, the team responsible for ground station operations. I’ve helped develop ORBIT, a centralized ground-control platform built around Yamcs that supports integrating and monitoring multiple satellite missions.
+
+My work includes designing Java interfaces between Yamcs, GNU Radio, and mission-specific software, as well as working with mission databases, packet preprocessing, data links, and telemetry storage. I also help coordinate technical requirements and integration plans across satellite teams.`,
+    technologies: ['Java', 'Yamcs', 'GNU Radio', 'XTCE', 'TCP/UDP', 'RocksDB', 'GitHub Actions'],
+    relatedProjects: ['orbit', 'mock_depacketizer'],
+  },
+  {
+    id: 'climate_ai_research.txt',
+    organization: 'University of Georgia',
+    role: 'Machine Learning / AI Undergraduate Researcher',
+    dates: 'August 2025 – January 2026',
+    location: 'Athens, GA',
+    description: `As an undergraduate researcher at UGA, I explored how machine learning could be used to model environmental processes. My work involved training an AI emulator with TensorFlow to help predict forest carbon sequestration and working on forecasts related to photosynthesis.
+
+This experience introduced me to applying machine learning to climate-related research and working with scientific data.`,
+    technologies: ['TensorFlow'],
+  },
+  {
+    id: 'kpmg.txt',
+    organization: 'KPMG',
+    role: 'Incoming Software Engineer Intern',
+    dates: 'May 2027 – August 2027',
+    location: 'McLean, VA',
+    description: 'I’ll be joining KPMG as a Software Engineer Intern in the Federal Advisory practice. I’m looking forward to working on software solutions for federal clients and gaining experience with the technologies and processes used to modernize large-scale systems.',
+    status: 'Incoming',
+  },
+]
 
 export const projects = {
-  rivet: {
-    title: 'Rivet',
-    summary: 'A paratransit dispatch project.',
-    details: '',
-    image: '',
-    alt: '',
-    url: '',
-  },
   orbit: {
-    title: 'ORBIT / SSRL',
+    filename: 'orbit.txt',
+    title: 'ORBIT',
     aliases: ['ssrl'],
-    summary: 'Ground station software work.',
-    details: '',
-    image: '',
-    alt: '',
-    url: '',
+    subtitle: 'Satellite Ground Station Software',
+    theme: 'orbit',
+    logo: { file: 'cosmo-patch.png', alt: 'COSMO mission patch' },
+    details: `ORBIT is the COSMO team’s centralized ground-control platform for integrating and monitoring multiple satellite missions. Built around the open-source Yamcs mission control system, it gives mission teams a shared way to bring telemetry and command data into the ground station workflow.
+
+I designed modular Java interfaces between Yamcs, GNU Radio, and mission-specific software so teams could deliver telemetry and command data through a consistent interface. I also built and debugged parts of the telemetry pipeline, including TCP/UDP data links, packet preprocessing, XTCE mission databases, and RocksDB storage.
+
+I’m developing GitHub Actions workflows for unit, integration, and regression tests to support changes across mission integrations.`,
+    role: 'Software Engineer Intern, COSMO Team',
+    technologies: ['Java', 'Yamcs', 'GNU Radio', 'XTCE', 'TCP/UDP', 'RocksDB', 'GitHub Actions'],
+  },
+  mock_depacketizer: {
+    filename: 'mock_depacketizer.txt',
+    title: 'Mock Depacketizer',
+    subtitle: 'Project details pending',
+    details: 'Project description, my contributions, and technologies will be added here.',
   },
   nutrislice_meal_prepper: {
     title: 'Nutrislice Meal Prepper',

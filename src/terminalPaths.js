@@ -18,16 +18,16 @@ export const directories = {
     selectionLabel: 'an experience',
     aliases: ['experience', 'exp'],
     files: Object.fromEntries(experience.map((entry, index) =>
-      [entry.id ?? 'role_' + (index + 1), { title: entry.role, entry }]
+      [entry.id ?? 'role_' + (index + 1), { title: entry.organization, aliases: entry.aliases, entry }]
     )),
   },
   projects: {
     title: 'Projects',
     description: 'Browse portfolio projects.',
     selectionLabel: 'a project',
-    files: Object.fromEntries(Object.entries(projects).map(([id, project]) => [id, {
+    files: Object.fromEntries(Object.entries(projects).map(([id, project]) => [project.filename ?? id, {
       title: project.title,
-      aliases: project.aliases,
+      aliases: project.filename ? [id, ...(project.aliases ?? [])] : project.aliases,
       projectId: id,
     }])),
   },
@@ -140,7 +140,9 @@ export function completionCandidates(query, base) {
   if (!changingDirectory && !prefix) {
     const files = Object.values(directories).flatMap(({files}) =>
       Object.entries(files).flatMap(([id, node]) => {
-        const aliases = (node.aliases ?? []).map(normalizeCommand).filter(alias => !id.startsWith(alias))
+        const hasFileCompletion = resolvePath(id, base)?.length === 2 || findNamedFile(id)
+        const aliases = (node.aliases ?? []).map(normalizeCommand)
+          .filter(alias => !hasFileCompletion || !id.startsWith(alias))
         return [id, ...aliases]
       })
     ).filter(name => resolvePath(name, base)?.length === 2 || findNamedFile(name))

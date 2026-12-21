@@ -15,13 +15,13 @@ Open the local URL Vite prints. In PowerShell, use `npm.cmd` if script execution
 
 Press **Enter** or select **Enter Terminal** on the welcome screen. Escape skips its intro animation. Selecting the title bar path returns to the welcome screen. Sound starts muted.
 
-Enter `help` to see the commands and top-level directories. Enter `projects`, `experiences` or `resume` to enter that folder and list its contents. Use `cd/projects` or `cd projects` to enter Projects without listing its contents. Command and file names are case-sensitive. Project files include `rivet`, `orbit`, `nutrislice_meal_prepper` and `dormOS`. In Resume, enter `main` to find the PDF. Use `ls` to list the current directory and `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to the root prompt, or `home` to end the Terminal session and return to the opening screen. Entering again starts a fresh transcript and history.
+Enter `help` to see the commands and top-level directories. Enter `projects`, `experiences` or `resume` to enter that folder and list its contents. Use `cd/projects` or `cd projects` to enter Projects without listing its contents. Command and file names are case-sensitive. Open `/projects/orbit.txt`, `/projects/mock_depacketizer.txt` or `/experiences/rivet.txt` from anywhere. The shortcut `rivet` opens the Rivet experience, and `orbit` and `ssrl` open ORBIT. Experiences also contains `ssrl.txt`, `climate_ai_research.txt` and `kpmg.txt`. In Resume, enter `main` to find the PDF. Use `ls` to list the current directory and `cd ..`, an empty Enter or Escape to go back one level. Use `cd /` to return to the root prompt, or `home` to end the Terminal session and return to the opening screen. Entering again starts a fresh transcript and history.
 
 Commands like `whoami`, `skills` and `contact` open their own screens. Enter `welcome` to print the welcome banner in the current transcript. Use Up and Down to recall commands. Your system’s reduced-motion setting opens results immediately.
 
 Use `help -l` for command descriptions and `pwd` to print the current directory. With focus in the Terminal, press Ctrl+L to clear the transcript while keeping your current input. You can also enter `clear`.
 
-Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents. If the directory contains exactly one file, Tab fills in the file path so you can open it with Enter.
+Press Tab to complete a partial command, directory or project name. After completing a directory path such as `cd projects/`, press Tab again to list its contents. If the directory contains exactly one file, Tab fills in the file path so you can open it with Enter. Tab keeps focus in the prompt. Use Shift+Tab to leave it and reach other controls.
 
 ## Edit the content
 
@@ -31,10 +31,16 @@ Edit [src/data.js](src/data.js) to update the portfolio. Empty fields display pl
 - **links** takes a plain email address, full social URLs, and a resume URL. Replace `public/syed_hoque_CS_resume.pdf` when the main resume is updated. The Terminal renders the PDF inline, and the resume heading opens the PDF in a new tab.
 - **resumes** lists the files in the Resume directory. The `main` entry uses the main resume link. Add a new key with a `title` and `url` to add another version.
 - **skills** takes an array of strings.
-- **experience** takes an array of objects with `role`, `organization`, `dates` and `description` strings.
-- **projects** uses case-sensitive keys and optional `aliases` for Terminal commands. Use lowercase snake_case for multiword names, or the project's established spelling, such as `dormOS`. Copy an existing entry to add a project. Fill in its summary, details, project URL and screenshot. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
+- **experience** holds the filename (`id`), `organization`, `role`, `dates`, `location` and `description` for each entry. Optional `technologies`, `status` and external `links` appear in the footer. Add keys from `projects` to `relatedProjects` for links to other terminal files.
+- **projects** uses case-sensitive keys and optional `filename` and `aliases` for Terminal commands. Use lowercase snake_case for multiword names, or the project's established spelling, such as `dormOS`. For a full card, add a `subtitle`, `details`, `role` and any confirmed `technologies`. `url`, `image` and `alt` are optional. For example, put a screenshot at `public/rivet.webp`, set `image` to `'./rivet.webp'` and describe the screenshot in `alt`.
 
 Everything in the data file and public folder is public after deployment. Use only information you want to share. The custom lettering lives in `src/Welcome.jsx`, the welcome logo in `public/rizwan-logo-pixel.png` and the color variables in `src/styles.css`.
+
+The ORBIT card uses the [UGA Small Satellite Research Lab’s COSMO mission patch](https://smallsat.uga.edu/missions/#cosmo). The SSRL card displays the wordmark from that same patch. The Rivet card uses the supplied Rivet Labs logo.
+
+## Activate contact email
+
+The contact form submits through [FormSubmit](https://formsubmit.co/documentation) to the `Email` address in `src/data.js`. On the hosted site, open `contact` and send a test message. Open the activation email in that inbox and confirm the form. Send another test to verify delivery and that replying addresses the visitor. [FormSubmit activation help](https://formsubmit.co/help)
 
 ## Build and check
 
