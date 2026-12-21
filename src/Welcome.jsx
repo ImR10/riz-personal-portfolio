@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Terminal, PanelsTopLeft } from 'lucide-react'
+import { Terminal } from 'lucide-react'
 import { pixelPath } from './pixelLetters'
+import ProfilePicture from './ProfilePicture'
 
 const name = pixelPath("RIZWAN'S")
 const portfolio = pixelPath('PORTFOLIO')
-const logo = import.meta.env.BASE_URL + 'rizwan-logo-pixel.png'
+
+function Wordmark({ decorative = false }) {
+  return <svg viewBox="0 0 69 21" role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : 'Rizwan’s Portfolio'} aria-hidden={decorative || undefined}
+    className={decorative ? 'hero-glitch' : undefined} shapeRendering="crispEdges">
+    <path className="hero-name" d={name}/>
+    <path transform="translate(0 12)" fill="currentColor" d={portfolio}/>
+  </svg>
+}
 
 export default function Welcome({ enter }) {
   const command = './portfolio.sh'
@@ -12,12 +21,11 @@ export default function Welcome({ enter }) {
   useEffect(() => {
     function choose(event) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.repeat) return
-      const key = event.key.toLowerCase()
-      if (key === 'y' || key === 'n') {
+      if (event.key === 'Enter' && !event.target.closest?.('button, a')) {
         event.preventDefault()
-        enter(key === 'y' ? 'ide' : 'terminal')
+        enter('terminal')
       }
-      if (key === 'escape' || key === 'enter') setDone(true)
+      if (event.key === 'Escape') setDone(true)
     }
     window.addEventListener('keydown', choose)
     const timer = setTimeout(() => setDone(true), 1100)
@@ -33,22 +41,13 @@ export default function Welcome({ enter }) {
     </div>
     <div className="hero">
       <h1>Welcome to
-        <svg viewBox="0 0 69 21" role="img" aria-label="Rizwan’s Portfolio" shapeRendering="crispEdges">
-          <path className="hero-name" d={name}/>
-          <path transform="translate(0 12)" fill="currentColor" d={portfolio}/>
-        </svg>
+        <span className="hero-wordmark"><Wordmark/><Wordmark decorative/></span>
       </h1>
-      <div className="hero-logo">
-        <img src={logo} width="1280" height="1229" alt="Rizwan’s logo"/>
-        <img className="hero-logo-glitch" src={logo} width="1280" height="1229" alt="" aria-hidden="true"/>
-      </div>
+      <ProfilePicture className="hero-logo"/>
     </div>
     <div className="decision">
-      <p>You’re in <strong>Terminal mode</strong>. Switch to <strong>IDE mode</strong> for a more visual experience.</p>
-      <div className="question"><b className="accent">$</b> Switch to IDE mode? <span className="accent">[y/n]</span> <i/></div>
       <div className="actions">
-        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Stay in Terminal</button>
-        <button onClick={() => enter('ide')}><PanelsTopLeft/> Switch to IDE</button>
+        <button className="primary" onClick={() => enter('terminal')}><Terminal/> Enter Terminal</button>
       </div>
     </div>
   </main>

@@ -7,8 +7,11 @@ export const profile = {
 
 // Empty values display as placeholders. Use full URLs or ./filename for public files.
 export const links = { Email: '', GitHub: '', LinkedIn: '', Resume: '' }
+export const resumes = {
+  swe: { title: 'SWE', url: links.Resume },
+}
 export const skills = []
-export const experience = [] // Each entry has role, organization, dates and description.
+export const experience = [] // Each entry has role, organization, dates, description and an optional id.
 
 export const projects = {
   rivet: {
@@ -21,7 +24,6 @@ export const projects = {
   },
   orbit: {
     title: 'ORBIT / SSRL',
-    directoryTitle: 'ORBIT',
     aliases: ['ssrl'],
     summary: 'Ground station software work.',
     details: '',
@@ -29,15 +31,16 @@ export const projects = {
     alt: '',
     url: '',
   },
-  nutrislice: {
+  nutrislice_meal_prepper: {
     title: 'Nutrislice Meal Prepper',
+    aliases: ['nutrislice'],
     summary: '',
     details: '',
     image: '',
     alt: '',
     url: '',
   },
-  dormos: {
+  dormOS: {
     title: 'dormOS',
     summary: '',
     details: '',
